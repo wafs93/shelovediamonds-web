@@ -40,13 +40,17 @@ Every AI tool in `/dashboard` (AI Assistant, Social Posts, Email Replies, Find C
 
 Morayo can set a posting schedule from the **Auto-Post** tab in `/dashboard`. On the schedule, a Vercel Cron job hits `/api/auto-post`, which picks a product, drafts an Instagram caption with OpenAI in the brand voice, and saves it as a `scheduledPost` draft in Sanity for review — it does not post to Instagram yet. `/api/auto-post` and `/api/ai-chat` share the same OpenAI request/response handling via `api/_lib/openai.js`.
 
-Set these in the Vercel project's Environment Variables (never in client-side code) — **these five are required**, plus two optional ones:
+Set these in the Vercel project's Environment Variables (never in client-side code) — **these nine are required**, plus two optional ones:
 
 | Variable | Purpose |
 | --- | --- |
 | `OPENAI_API_KEY` | OpenAI API key — powers every dashboard AI tool (`/api/ai-chat`) and the auto-post worker (`/api/auto-post`) |
-| `SANITY_API_TOKEN` | Sanity token with **write** access, used by `/api/settings` (POST) and `/api/auto-post` |
-| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_live_...`, or `sk_test_...` on preview deployments), used only by `/api/create-checkout-session` to create Stripe Checkout sessions. Never put it in any client-side file |
+| `SANITY_API_TOKEN` | Sanity token with **write** access, used by `/api/settings` (POST), `/api/auto-post` and `/api/stripe-webhook` (its send-once markers) |
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_live_...`, or `sk_test_...` on preview deployments), used by `/api/create-checkout-session` to create Stripe Checkout sessions and by `/api/stripe-webhook` to read a completed session. Never put it in any client-side file |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret (`whsec_...`) of the Stripe webhook endpoint `https://www.shelovediamonds.co.uk/api/stripe-webhook`, listening for `checkout.session.completed`. `/api/stripe-webhook` rejects any request whose signature does not match. Live and test mode endpoints have different secrets |
+| `ZOHO_SMTP_USER` | Zoho Mail address the order emails are sent from: `info@shelovediamonds.co.uk` (sent through `smtp.zoho.com`, port 465, SSL) |
+| `ZOHO_SMTP_PASS` | A Zoho **app password** for `ZOHO_SMTP_USER` (Zoho Mail → Security → App Passwords), not the account's login password |
+| `ORDER_NOTIFY_EMAIL` | Where new order emails go. Can be the same address as `ZOHO_SMTP_USER` |
 | `DASHBOARD_PASSWORD` | The `/dashboard` login password. `/api/dashboard-login` compares the submitted password with it on the server (constant-time) and never sends it to the browser |
 | `DASHBOARD_SECRET` | Signs dashboard session tokens (HMAC-SHA256). Must be a random value of **at least 32 characters**, different from the password, e.g. the output of `openssl rand -hex 32`; with anything shorter, login and the protected APIs refuse every request. After login the dashboard sends the token as `x-dashboard-key` to `/api/settings` (POST) and `/api/ai-chat`; tokens expire after 12 hours. Changing this value signs everyone out |
 | `CRON_SECRET` | Optional. If set, Vercel Cron's `Authorization: Bearer $CRON_SECRET` header is required to trigger `/api/auto-post` |
@@ -64,6 +68,14 @@ The bag's **Checkout** button posts the bag (product id, quantity, gold tone/siz
 - returns the Stripe URL. After payment Stripe sends the shopper to `/success`; cancelling returns them to `/cart`.
 
 **Order via WhatsApp** stays in the bag as a smaller secondary button. Needs `STRIPE_SECRET_KEY` (see the environment variables table above).
+
+### Order emails
+
+After each paid Checkout, Stripe calls `/api/stripe-webhook`, which emails the order to `ORDER_NOTIFY_EMAIL`: date, Stripe payment (with a link to it in the Stripe Dashboard), every piece with gold tone, size, engraving, quantity and price, subtotal, promotion code and discount, total, and the customer's name, email, phone and delivery address. Replying to the email replies to the customer.
+
+- Each order is emailed once, even when Stripe retries: a private Sanity document `orderNotification.<checkout session id>` records it (no customer data is stored in it).
+- If the email cannot be sent, the endpoint answers 500 and Stripe retries later.
+- Setup: in the Stripe Dashboard (Developers → Webhooks) add the endpoint above for `checkout.session.completed`, copy its signing secret into `STRIPE_WEBHOOK_SECRET`, and set the Zoho variables. Then use **Send test webhook**, or `stripe trigger checkout.session.completed` with the Stripe CLI, and check the email arrives.
 
 ## Customer reviews
 
