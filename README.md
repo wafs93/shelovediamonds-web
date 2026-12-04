@@ -40,14 +40,15 @@ Every AI tool in `/dashboard` (AI Assistant, Social Posts, Email Replies, Find C
 
 Morayo can set a posting schedule from the **Auto-Post** tab in `/dashboard`. On the schedule, a Vercel Cron job hits `/api/auto-post`, which picks a product, drafts an Instagram caption with OpenAI in the brand voice, and saves it as a `scheduledPost` draft in Sanity for review — it does not post to Instagram yet. `/api/auto-post` and `/api/ai-chat` share the same OpenAI request/response handling via `api/_lib/openai.js`.
 
-Set these in the Vercel project's Environment Variables (never in client-side code) — **these four are required**, plus two optional ones:
+Set these in the Vercel project's Environment Variables (never in client-side code) — **these five are required**, plus two optional ones:
 
 | Variable | Purpose |
 | --- | --- |
 | `OPENAI_API_KEY` | OpenAI API key — powers every dashboard AI tool (`/api/ai-chat`) and the auto-post worker (`/api/auto-post`) |
 | `SANITY_API_TOKEN` | Sanity token with **write** access, used by `/api/settings` (POST) and `/api/auto-post` |
 | `STRIPE_SECRET_KEY` | Stripe secret key (`sk_live_...`, or `sk_test_...` on preview deployments), used only by `/api/create-checkout-session` to create Stripe Checkout sessions. Never put it in any client-side file |
-| `DASHBOARD_SECRET` | Shared secret the dashboard sends as `x-dashboard-key` to `/api/settings` and `/api/ai-chat` — must equal the `DASHBOARD_API_KEY` constant in `dashboard.html` (currently the same value as the dashboard login password) |
+| `DASHBOARD_PASSWORD` | The `/dashboard` login password. `/api/dashboard-login` compares the submitted password with it on the server (constant-time) and never sends it to the browser |
+| `DASHBOARD_SECRET` | Signs dashboard session tokens (HMAC-SHA256). Must be a random value of **at least 32 characters**, different from the password, e.g. the output of `openssl rand -hex 32`; with anything shorter, login and the protected APIs refuse every request. After login the dashboard sends the token as `x-dashboard-key` to `/api/settings` (POST) and `/api/ai-chat`; tokens expire after 12 hours. Changing this value signs everyone out |
 | `CRON_SECRET` | Optional. If set, Vercel Cron's `Authorization: Bearer $CRON_SECRET` header is required to trigger `/api/auto-post` |
 | `SANITY_PROJECT_ID`, `SANITY_DATASET` | Optional — default to the values already hardcoded in `js/sanity-config.js` |
 

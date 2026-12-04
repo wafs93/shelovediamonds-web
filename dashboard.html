@@ -755,37 +755,89 @@
   <script src="js/nav.js?v=20261204"></script>
   <script src="js/cart.js?v=20261204"></script>
   <script>
-    /* ── AUTH ── */
-    const PASS = 'sld2026morayo'; // Change this password!
+    /* ── AUTH ──
+       The password is checked on the server (/api/dashboard-login), which
+       returns a signed session token valid for 12 hours. The token is kept
+       in sessionStorage and sent as x-dashboard-key; /api/settings and
+       /api/ai-chat verify it. No password or secret lives in this page. */
+    const TOKEN_KEY = 'sld_dashboard_token';
 
-    // Shared secret sent as the x-dashboard-key header when saving the
-    // posting schedule. Must match the DASHBOARD_SECRET env var set in
-    // Vercel — it gates writes the same way PASS gates dashboard access,
-    // it is not a substitute for storing real secrets server-side.
-    const DASHBOARD_API_KEY = PASS;
+    function getDashboardToken() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
+        if (saved && typeof saved.token === 'string' && saved.expiresAt > Date.now()) return saved.token;
+      } catch {}
+      sessionStorage.removeItem(TOKEN_KEY);
+      return null;
+    }
 
-    function doLogin() {
-      const val = document.getElementById('login-pass').value;
-      if (val === PASS) {
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('dashboard').style.display = 'block';
-        sessionStorage.setItem('sld_auth', '1');
-      } else {
-        document.getElementById('login-error').style.display = 'block';
+    function showDashboard(show) {
+      document.getElementById('login-screen').style.display = show ? 'none' : 'flex';
+      document.getElementById('dashboard').style.display = show ? 'block' : 'none';
+    }
+
+    function showLoginError(message) {
+      const el = document.getElementById('login-error');
+      el.textContent = message;
+      el.style.display = message ? 'block' : 'none';
+    }
+
+    async function doLogin() {
+      const input = document.getElementById('login-pass');
+      const btn = document.querySelector('.login-btn');
+      showLoginError('');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/dashboard-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: input.value }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.token) {
+          sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token: data.token, expiresAt: data.expiresAt }));
+          input.value = '';
+          showDashboard(true);
+        } else if (res.status === 401) {
+          showLoginError('Incorrect password. Please try again.');
+        } else {
+          showLoginError(data.error || 'Could not sign in. Please try again.');
+        }
+      } catch {
+        showLoginError('Could not reach the server. Please try again.');
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    function doLogout() {
-      sessionStorage.removeItem('sld_auth');
-      document.getElementById('login-screen').style.display = 'flex';
-      document.getElementById('dashboard').style.display = 'none';
+    function doLogout(message = '') {
+      sessionStorage.removeItem(TOKEN_KEY);
+      showDashboard(false);
       document.getElementById('login-pass').value = '';
+      showLoginError(message);
     }
 
-    if (sessionStorage.getItem('sld_auth') === '1') {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('dashboard').style.display = 'block';
+    /* fetch() for protected endpoints: adds the session token, and sends
+       the user back to the login screen when it is missing or rejected */
+    async function dashboardFetch(url, options = {}) {
+      const token = getDashboardToken();
+      if (!token) {
+        doLogout('Your session has expired. Please sign in again.');
+        throw new Error('Not signed in');
+      }
+      const res = await fetch(url, {
+        ...options,
+        headers: { ...(options.headers || {}), 'x-dashboard-key': token },
+      });
+      if (res.status === 401) {
+        doLogout('Your session has expired. Please sign in again.');
+        throw new Error('Session expired');
+      }
+      return res;
     }
+
+    sessionStorage.removeItem('sld_auth'); // old client-side flag, no longer used
+    showDashboard(Boolean(getDashboardToken()));
 
     /* ── TABS ── */
     function switchTab(id, btn) {
@@ -854,12 +906,9 @@ Always write polished luxury copy. Ready to use. Concise. No asterisks or markdo
       if (loadingEl) loadingEl.style.display = 'flex';
 
       try {
-        const res = await fetch('/api/ai-chat', {
+        const res = await dashboardFetch('/api/ai-chat', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-dashboard-key': DASHBOARD_API_KEY,
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             system: await systemPrompt(),
             messages: [{ role: 'user', content: userPrompt }],
@@ -894,12 +943,9 @@ Always write polished luxury copy. Ready to use. Concise. No asterisks or markdo
       chatHistory.push({ role: 'user', content: msg });
 
       try {
-        const res = await fetch('/api/ai-chat', {
+        const res = await dashboardFetch('/api/ai-chat', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-dashboard-key': DASHBOARD_API_KEY,
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             system: await systemPrompt(),
             messages: chatHistory,
@@ -1022,12 +1068,9 @@ Always write polished luxury copy. Ready to use. Concise. No asterisks or markdo
 
       statusEl.textContent = 'Saving...';
       try {
-        const res = await fetch('/api/settings', {
+        const res = await dashboardFetch('/api/settings', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-dashboard-key': DASHBOARD_API_KEY,
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ enabled, days, time }),
         });
         if (!res.ok) throw new Error('Save failed');

@@ -1,15 +1,18 @@
 /* ============================================
    SHELOVEDIAMONDS — POSTING SCHEDULE SETTINGS API
    GET  -> public read of the current posting schedule
-   POST -> write the posting schedule (requires x-dashboard-key,
-           and a SANITY_API_TOKEN env var with write access)
+   POST -> write the posting schedule (requires a valid, unexpired
+           dashboard session token from /api/dashboard-login in the
+           x-dashboard-key header, and a SANITY_API_TOKEN env var with
+           write access)
    ============================================ */
+
+const { hasValidDashboardToken } = require('./_lib/dashboard-auth');
 
 const SANITY_PROJECT_ID = process.env.SANITY_PROJECT_ID || 'suyafnjq';
 const SANITY_DATASET = process.env.SANITY_DATASET || 'production';
 const SANITY_API_VERSION = '2025-01-01';
 const SANITY_API_TOKEN = process.env.SANITY_API_TOKEN;
-const DASHBOARD_SECRET = process.env.DASHBOARD_SECRET;
 
 const SETTINGS_DOC_ID = 'postingScheduleSettings';
 const VALID_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -75,7 +78,7 @@ module.exports = async (req, res) => {
   }
 
   if (req.method === 'POST') {
-    if (!DASHBOARD_SECRET || req.headers['x-dashboard-key'] !== DASHBOARD_SECRET) {
+    if (!hasValidDashboardToken(req)) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }

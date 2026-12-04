@@ -4,15 +4,15 @@
    Email Replies, Find Clients, Content Calendar). The browser never
    sees OPENAI_API_KEY — it POSTs a system prompt + messages here,
    this function calls OpenAI server-side and returns the text.
-   Gated by the same DASHBOARD_SECRET shared-secret used by
-   /api/settings, so the (unauthenticated, public) dashboard can't be
-   used by random visitors to run up an OpenAI bill.
+   Requires a valid, unexpired dashboard session token (issued by
+   /api/dashboard-login, sent as x-dashboard-key), the same check as
+   /api/settings, so random visitors can't run up an OpenAI bill.
    ============================================ */
 
 const { callOpenAI } = require('./_lib/openai');
+const { hasValidDashboardToken } = require('./_lib/dashboard-auth');
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-const DASHBOARD_SECRET = process.env.DASHBOARD_SECRET;
 
 const ALLOWED_MODELS = new Set(['gpt-4o-mini', 'gpt-4o']);
 const DEFAULT_MODEL = 'gpt-4o-mini';
@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  if (!DASHBOARD_SECRET || req.headers['x-dashboard-key'] !== DASHBOARD_SECRET) {
+  if (!hasValidDashboardToken(req)) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }
