@@ -152,6 +152,9 @@ const SLD_PRODUCTS_FALLBACK = [
 
 let SLD_PRODUCTS = SLD_PRODUCTS_FALLBACK.slice();
 let sldProductsLoadPromise = null;
+/* True only once SLD_PRODUCTS holds the live catalogue from Sanity (not the
+   fallback above), so it can be trusted to say which pieces still exist */
+let sldProductsAreLive = false;
 
 async function ensureProductsLoaded() {
   if (sldProductsLoadPromise) return sldProductsLoadPromise;
@@ -164,6 +167,7 @@ async function ensureProductsLoaded() {
     const sanityProducts = await fetchSanityProducts();
     if (Array.isArray(sanityProducts) && sanityProducts.length) {
       SLD_PRODUCTS = sanityProducts;
+      sldProductsAreLive = true;
     }
 
     return SLD_PRODUCTS;

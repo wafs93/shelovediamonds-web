@@ -115,6 +115,22 @@ function removeItem(key) {
   renderCartPage('cart-container');
 }
 
+/* Notice for pieces removed by pruneRetiredFromCart (nav.js) */
+function retiredItemsNotice(removed) {
+  if (!removed || !removed.length) return '';
+  const names = [...new Set(removed.map(i => i.name).filter(Boolean))];
+  const what = names.length ? names.join(', ') : 'A piece';
+  const verb = removed.length > 1 ? 'are' : 'is';
+  return `${what} ${verb} no longer available and ${removed.length > 1 ? 'have' : 'has'} been removed from your bag.`;
+}
+
+function showCartNotice(message) {
+  const el = document.getElementById('cart-notice');
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
+
 /* What the server needs to price the bag. Prices are looked up in Sanity
    on the server, so none are sent from here. */
 function checkoutPayload(cart) {
@@ -361,6 +377,16 @@ cartStyles.textContent = `
     font-size: 0.75rem;
     line-height: 1.5;
   }
+  .cart-notice {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--border-soft);
+    background: var(--white);
+    color: var(--text-mid);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .cart-notice[hidden] { display: none; }
   .cart-summary__whatsapp {
     display: block;
     width: 100%;

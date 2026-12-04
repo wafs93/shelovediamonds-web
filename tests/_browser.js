@@ -4,7 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadStorefront({ files = ['products.js', 'nav.js', 'cart.js'], cart = [] } = {}) {
+// `globals` are set before the scripts run, e.g. a stub fetchSanityProducts
+// standing in for js/sanity-client.js.
+function loadStorefront({ files = ['products.js', 'nav.js', 'cart.js'], cart = [], globals = {} } = {}) {
   const store = new Map([['sld_cart', JSON.stringify(cart)]]);
   const toasts = [];
   const elements = {};
@@ -32,6 +34,7 @@ function loadStorefront({ files = ['products.js', 'nav.js', 'cart.js'], cart = [
       addEventListener() {},
     },
   };
+  Object.assign(context, globals);
   vm.createContext(context);
   for (const file of files) {
     const code = fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8');

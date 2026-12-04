@@ -241,6 +241,49 @@ function pruneSoldOutFromCart() {
   return removed;
 }
 
+/* Drops pieces that are no longer in the catalogue (e.g. ids saved from the
+   old, deleted products) so checkout does not fail on them. A bag item is
+   kept if its id matches a live product's productId or slug. Does nothing
+   until the live Sanity catalogue has loaded: the local fallback list is not
+   proof that a piece still exists. Returns the removed items. */
+function pruneRetiredFromCart() {
+  if (typeof sldProductsAreLive === 'undefined' || !sldProductsAreLive) return [];
+  const known = new Set();
+  for (const p of SLD_PRODUCTS) {
+    // Products mapped from Sanity carry id = productId (else slug), plus slug
+    if (p.id) known.add(p.id);
+    if (p.slug) known.add(p.slug);
+  }
+  const cart = getCart();
+  const removed = cart.filter(i => !known.has(i.id));
+  if (removed.length) {
+    saveCart(cart.filter(i => known.has(i.id)));
+  }
+  return removed;
+}
+
+/* Runs pruneRetiredFromCart once per page, after products have loaded.
+   Every page that loads nav.js gets this; pages can await the same promise
+   to learn what was removed. Never rejects. */
+let sldRetiredCartCleanup = null;
+function cleanUpRetiredCartItems() {
+  if (!sldRetiredCartCleanup) {
+    sldRetiredCartCleanup = (async () => {
+      if (typeof ensureProductsLoaded !== 'function') return [];
+      await ensureProductsLoaded();
+      const removed = pruneRetiredFromCart();
+      updateCartCount();
+      return removed;
+    })().catch((err) => {
+      console.warn('Could not check the bag against the live catalogue', err);
+      return [];
+    });
+  }
+  return sldRetiredCartCleanup;
+}
+
+runWhenDomReady(cleanUpRetiredCartItems);
+
 /* Returns false (and adds nothing) for a sold out piece */
 function addToCart(product, variant, quantity = 1) {
   if (isProductSoldOut(product)) {

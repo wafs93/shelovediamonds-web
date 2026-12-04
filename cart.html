@@ -65,6 +65,7 @@
       <p class="cart-page__sub">Review your selections, adjust quantities, and continue to checkout when you’re ready.</p>
     </div>
 
+    <p id="cart-notice" class="cart-notice" role="status" hidden></p>
     <div id="cart-container"></div>
   </section>
 
@@ -72,14 +73,19 @@
 
   <script src="./js/sanity-config.js?v=20260720"></script>
   <script src="./js/sanity-client.js?v=20261026"></script>
-  <script src="./js/products.js?v=20261027"></script>
-  <script src="./js/nav.js?v=20261027"></script>
-  <script src="./js/cart.js?v=20261203"></script>
+  <script src="./js/products.js?v=20261204"></script>
+  <script src="./js/nav.js?v=20261204"></script>
+  <script src="./js/cart.js?v=20261204"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       injectNav('cart');
       injectFooter();
       renderCartPage('cart-container');
+      const retired = await cleanUpRetiredCartItems();
+      if (retired.length) {
+        renderCartPage('cart-container');
+        showCartNotice(retiredItemsNotice(retired));
+      }
       await ensureProductsLoaded();
       if (pruneSoldOutFromCart().length) renderCartPage('cart-container');
     });

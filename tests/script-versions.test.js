@@ -1,0 +1,21 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
+
+test('every page loads products.js, nav.js and cart.js with one shared cache version', () => {
+  const versions = new Set();
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    for (const file of ['products', 'nav', 'cart']) {
+      const tags = [...html.matchAll(new RegExp(`<script src="(?:\\./)?js/${file}\\.js(\\?v=(\\d+))?"`, 'g'))];
+      assert.equal(tags.length, 1, `${page} loads js/${file}.js once`);
+      assert.ok(tags[0][2], `${page}: js/${file}.js has a ?v= version`);
+      versions.add(tags[0][2]);
+    }
+  }
+  assert.deepEqual([...versions], ['20261204'], 'one version across all pages, newer than the old files');
+});
