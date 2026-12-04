@@ -365,7 +365,7 @@
   <script src="./js/sanity-client.js?v=20261026"></script>
   <script src="./js/products.js?v=20261027"></script>
   <script src="./js/nav.js?v=20261027"></script>
-  <script src="./js/cart.js?v=20261026"></script>
+  <script src="./js/cart.js?v=20261203"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       injectNav('checkout');
@@ -504,7 +504,7 @@
         const total = subtotal + (shippingCost || 0);
 
         const itemList = cartItems.map(item => `${item.name} (${item.variant}) x${item.quantity}`).join('\n');
-        const message = `🛍️ New Order from SheLoveDiamonds\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nAddress: ${address}\n\nItems:\n${itemList || 'No items selected'}\n\nDelivery: ${shippingLabel}\nTotal: ${formatPrice(total)}\n\nPlease confirm and send payment details. Thank you!`;
+        const message = `New Order from SheLoveDiamonds\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nAddress: ${address}\n\nItems:\n${itemList || 'No items selected'}\n\nDelivery: ${shippingLabel}\nTotal: ${formatPrice(total)}\n\nPlease confirm and send payment details. Thank you!`;
 
         const encodedMessage = encodeURIComponent(message);
         window.open(`https://wa.me/447438451109?text=${encodedMessage}`, '_blank', 'noopener,noreferrer');

@@ -73,9 +73,14 @@ function renderCartPage(containerId) {
           <span>Total</span>
           <span>${formatPrice(subtotal)}</span>
         </div>
-        <a href="/checkout.html" class="btn btn-dark" style="width:100%;justify-content:center;margin-top:24px">
-          Proceed to Checkout
-        </a>
+        <button type="button" id="checkout-btn" class="btn btn-dark" onclick="startCheckout()"
+                style="width:100%;justify-content:center;margin-top:24px">
+          Checkout
+        </button>
+        <p id="checkout-error" class="cart-summary__error" role="alert" hidden></p>
+        <button type="button" class="cart-summary__whatsapp" onclick="orderViaWhatsApp()">
+          Order via WhatsApp
+        </button>
         <a href="/shop.html" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:12px">
           Continue Shopping
         </a>
@@ -108,6 +113,119 @@ function removeItem(key) {
   const cart = getCart().filter(i => i.key !== key);
   saveCart(cart);
   renderCartPage('cart-container');
+}
+
+/* What the server needs to price the bag. Prices are looked up in Sanity
+   on the server, so none are sent from here. */
+function checkoutPayload(cart) {
+  return {
+    items: cart.map(item => ({
+      id: item.id,
+      quantity: item.quantity,
+      variant: item.variant,
+    })),
+  };
+}
+
+function setCheckoutLoading(loading) {
+  const btn = document.getElementById('checkout-btn');
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.setAttribute('aria-busy', loading ? 'true' : 'false');
+  btn.textContent = loading ? 'Redirecting to secure checkout…' : 'Checkout';
+}
+
+function showCheckoutError(message) {
+  const el = document.getElementById('checkout-error');
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
+
+/* Main Checkout button: asks the server for a Stripe Checkout page built
+   from this bag, then sends the shopper there */
+async function startCheckout() {
+  showCheckoutError('');
+  if (pruneSoldOutFromCart().length) {
+    renderCartPage('cart-container');
+    showCheckoutError('A piece in your bag has sold out and was removed. Please review your bag.');
+    return;
+  }
+
+  const cart = getCart();
+  if (!cart.length) {
+    renderCartPage('cart-container');
+    return;
+  }
+
+  setCheckoutLoading(true);
+  try {
+    const res = await fetch('/api/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(checkoutPayload(cart)),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || "We couldn't start secure checkout. Please try again.");
+    }
+    window.location.href = data.url;
+  } catch (err) {
+    setCheckoutLoading(false);
+    const offline = err instanceof TypeError;
+    showCheckoutError(offline
+      ? "We couldn't reach secure checkout. Please check your connection and try again."
+      : err.message);
+  }
+}
+
+/* Coming back from Stripe with the browser's Back button can restore this
+   page from cache with the button still showing its loading state */
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) setCheckoutLoading(false);
+  });
+}
+
+/* Plain text order message. No emoji: some WhatsApp apps showed the old
+   one as a broken character. The whole text is encoded in one go. */
+function whatsappOrderMessage(cart) {
+  const lines = cart.map(item => {
+    const options = item.variant && item.variant !== 'Default' ? ` (${item.variant})` : '';
+    return `- ${item.name}${options} x${item.quantity}: ${formatPrice(item.price * item.quantity)}`;
+  });
+  const subtotal = cart.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+  return [
+    'Hi SheLoveDiamonds, I would like to place an order.',
+    '',
+    'Items:',
+    ...lines,
+    '',
+    `Delivery: ${SLD_DELIVERY.uk}`,
+    `Total: ${formatPrice(subtotal)}`,
+    '',
+    'Please confirm my order and send payment details. Thank you!',
+  ].join('\n');
+}
+
+function whatsappOrderUrl(cart) {
+  return `https://wa.me/${SLD_CONFIG.whatsapp}?text=${encodeURIComponent(whatsappOrderMessage(cart))}`;
+}
+
+/* Secondary option: send the bag to Morayo on WhatsApp instead of paying by card */
+function orderViaWhatsApp() {
+  showCheckoutError('');
+  if (pruneSoldOutFromCart().length) {
+    renderCartPage('cart-container');
+    showCheckoutError('A piece in your bag has sold out and was removed. Please review your bag.');
+    return;
+  }
+  const cart = getCart();
+  if (!cart.length) {
+    renderCartPage('cart-container');
+    return;
+  }
+  window.open(whatsappOrderUrl(cart), '_blank', 'noopener,noreferrer');
 }
 
 /* Cart page styles — injected if needed */
@@ -229,6 +347,38 @@ cartStyles.textContent = `
     border-bottom: none;
     margin-top: 8px;
     padding-top: 16px;
+  }
+  #checkout-btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .cart-summary__error {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid #c0392b;
+    background: #fdf1ef;
+    color: #8e2a1f;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .cart-summary__whatsapp {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 12px;
+    background: transparent;
+    border: 1px solid var(--border-soft);
+    color: var(--text-mid);
+    font-family: var(--font-sans);
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .cart-summary__whatsapp:hover {
+    border-color: var(--charcoal);
+    color: var(--charcoal);
   }
   .cart-summary__note {
     font-size: 0.65rem;

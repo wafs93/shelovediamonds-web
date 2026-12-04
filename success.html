@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thank You for Your Order | SheLoveDiamonds</title>
+  <meta name="description" content="Thank you for your SheLoveDiamonds order. Your confirmation is on its way by email." />
+  <meta name="robots" content="noindex, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SheLoveDiamonds" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:title" content="Thank You for Your Order | SheLoveDiamonds" />
+  <meta property="og:url" content="https://www.shelovediamonds.co.uk/success" />
+  <link rel="stylesheet" href="./css/style.css?v=20260929" />
+  <style>
+    .success-page {
+      padding: 140px var(--section-pad) 100px;
+      background: var(--cream);
+      min-height: calc(100vh - 220px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .success-card {
+      background: var(--white);
+      border: 1px solid var(--border-soft);
+      padding: 56px 48px;
+      max-width: 620px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .success-card__eyebrow {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      line-height: 1.6;
+      font-size: 0.56rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .success-card__title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      line-height: 1.15;
+      font-size: clamp(2rem, 3vw, 2.6rem);
+      color: var(--charcoal);
+      margin: 0 0 20px;
+    }
+
+    .success-card__text {
+      color: var(--text-mid);
+      line-height: 1.8;
+      font-size: 0.95rem;
+      margin: 0 auto 12px;
+      max-width: 460px;
+    }
+
+    .success-card__divider {
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      border: none;
+      margin: 28px auto;
+    }
+
+    .success-card__actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .success-card__help {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    .success-card__help a {
+      color: var(--charcoal);
+    }
+
+    @media (max-width: 640px) {
+      .success-page { padding-top: 110px; }
+      .success-card { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <section class="success-page">
+    <div class="success-card">
+      <p class="success-card__eyebrow">Order Received</p>
+      <h1 class="success-card__title">Thank you for your order.</h1>
+      <p class="success-card__text">
+        Your payment was successful and your piece is being prepared with care.
+      </p>
+      <p class="success-card__text">
+        We will email your confirmation shortly, with your order details and receipt.
+      </p>
+      <hr class="success-card__divider" />
+      <div class="success-card__actions">
+        <a href="/shop.html" class="btn btn-dark">Back to the Shop</a>
+        <p class="success-card__help">
+          Questions about your order? <a href="/contact.html">Get in touch</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="./js/sanity-config.js?v=20260720"></script>
+  <script src="./js/sanity-client.js?v=20261026"></script>
+  <script src="./js/products.js?v=20261027"></script>
+  <script src="./js/nav.js?v=20261027"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* Stripe only sends shoppers here with a session id after a completed
+         payment, so the bag they just paid for is emptied */
+      if (new URLSearchParams(window.location.search).get('session_id')) {
+        saveCart([]);
+      }
+      injectNav('');
+      injectFooter();
+    });
+  </script>
+</body>
+</html>

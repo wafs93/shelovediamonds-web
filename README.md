@@ -40,17 +40,30 @@ Every AI tool in `/dashboard` (AI Assistant, Social Posts, Email Replies, Find C
 
 Morayo can set a posting schedule from the **Auto-Post** tab in `/dashboard`. On the schedule, a Vercel Cron job hits `/api/auto-post`, which picks a product, drafts an Instagram caption with OpenAI in the brand voice, and saves it as a `scheduledPost` draft in Sanity for review — it does not post to Instagram yet. `/api/auto-post` and `/api/ai-chat` share the same OpenAI request/response handling via `api/_lib/openai.js`.
 
-Set these in the Vercel project's Environment Variables (never in client-side code) — **only these three are required**, plus two optional ones:
+Set these in the Vercel project's Environment Variables (never in client-side code) — **these four are required**, plus two optional ones:
 
 | Variable | Purpose |
 | --- | --- |
 | `OPENAI_API_KEY` | OpenAI API key — powers every dashboard AI tool (`/api/ai-chat`) and the auto-post worker (`/api/auto-post`) |
 | `SANITY_API_TOKEN` | Sanity token with **write** access, used by `/api/settings` (POST) and `/api/auto-post` |
+| `STRIPE_SECRET_KEY` | Stripe secret key (`sk_live_...`, or `sk_test_...` on preview deployments), used only by `/api/create-checkout-session` to create Stripe Checkout sessions. Never put it in any client-side file |
 | `DASHBOARD_SECRET` | Shared secret the dashboard sends as `x-dashboard-key` to `/api/settings` and `/api/ai-chat` — must equal the `DASHBOARD_API_KEY` constant in `dashboard.html` (currently the same value as the dashboard login password) |
 | `CRON_SECRET` | Optional. If set, Vercel Cron's `Authorization: Bearer $CRON_SECRET` header is required to trigger `/api/auto-post` |
 | `SANITY_PROJECT_ID`, `SANITY_DATASET` | Optional — default to the values already hardcoded in `js/sanity-config.js` |
 
 The cron schedule in `vercel.json` runs twice daily (`0 9 * * *` and `0 21 * * *` — 9am and 9pm UTC) as two separate daily jobs, since Vercel's Hobby plan only allows each individual cron job to run once per day. The worker only generates a draft when the selected weekday matches and the configured Europe/London time has already passed.
+
+## Card checkout (Stripe)
+
+The bag's **Checkout** button posts the bag (product id, quantity, gold tone/size/engraving label) to `/api/create-checkout-session`, which:
+
+- looks up each product's price in Sanity on the server. Prices sent by the browser are never used;
+- refuses any piece with no price or with In Stock off (the storefront's sold out rule);
+- creates a Stripe Checkout session in GBP with UK-only shipping addresses, one free "Free UK Standard Delivery" option, phone number collection and promotion codes (create coupons such as `SHERRY10` as promotion codes in the Stripe Dashboard);
+- returns the Stripe URL. After payment Stripe sends the shopper to `/success`; cancelling returns them to `/cart`.
+
+**Order via WhatsApp** stays in the bag as a smaller secondary button. Needs `STRIPE_SECRET_KEY` (see the environment variables table above).
+
 ## Customer reviews
 
 - Customers send a review from the product page. `api/reviews.js` checks it and saves it to Sanity as a **draft**, which the public website cannot read.
