@@ -395,7 +395,8 @@ cartStyles.textContent = `
     color: var(--charcoal);
     background: var(--white);
     border: 1px solid var(--border-soft);
-    padding: 8px 10px;
+    padding: 8px 32px 8px 10px;
+    min-width: 170px;
   }
   .cart-summary__delivery-note {
     font-size: 0.75rem;
