@@ -17,5 +17,5 @@ test('every page loads products.js, nav.js and cart.js with one shared cache ver
       versions.add(tags[0][2]);
     }
   }
-  assert.deepEqual([...versions], ['20261228'], 'one version across all pages, newer than the old files');
+  assert.deepEqual([...versions], ['20261229'], 'one version across all pages, newer than the old files');
 });

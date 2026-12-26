@@ -200,6 +200,13 @@ function isProductSoldOut(p) {
   return !hasValidPrice(p) || p.inStock === false;
 }
 
+/* Sizes are wrist sizes, so only bracelets and bangles show them. Any sizes
+   saved on another kind of piece (earrings, cufflinks, necklaces) are ignored. */
+function productSizes(p) {
+  if (!/^(bracelets?|bangles?)$/i.test(String(p.category || '').trim())) return [];
+  return Array.isArray(p.sizes) ? p.sizes : [];
+}
+
 /* Lets api/auto-post.js reuse the same sold out rule on the server */
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { hasValidPrice, isProductSoldOut };
