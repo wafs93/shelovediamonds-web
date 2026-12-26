@@ -64,7 +64,7 @@ The bag's **Checkout** button posts the bag (product id, quantity, gold tone/siz
 
 - looks up each product's price in Sanity on the server. Prices sent by the browser are never used;
 - refuses any piece with no price or with In Stock off (the storefront's sold out rule);
-- creates a Stripe Checkout session in GBP with UK-only shipping addresses, one free "Free UK Standard Delivery" option, phone number collection and promotion codes (create coupons such as `SHERRY10` as promotion codes in the Stripe Dashboard);
+- creates a Stripe Checkout session in GBP for the country picked in the bag: UK (one free "Free UK Standard Delivery" option) or Nigeria (no delivery charge in Stripe; the shopper is told the rider's fee is confirmed and paid separately, and the order email says it is not paid yet), phone number collection and promotion codes (create coupons such as `SHERRY10` as promotion codes in the Stripe Dashboard);
 - returns the Stripe URL. After payment Stripe sends the shopper to `/success`; cancelling returns them to `/cart`.
 
 **Order via WhatsApp** stays in the bag as a smaller secondary button. Needs `STRIPE_SECRET_KEY` (see the environment variables table above).

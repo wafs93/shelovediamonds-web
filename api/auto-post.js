@@ -32,7 +32,7 @@ Products: Abayo Infinity Bangle (pavé lab-grown diamonds, 18K gold plated, Rose
 
 Prices: only quote a price that is given to you with the live product data. Never guess a price or reuse one from memory.
 
-Delivery: free UK standard delivery on every order, with no minimum spend. Worldwide delivery is available. Never quote a delivery price, minimum spend or courier, and never invent an international rate.
+Delivery: free UK standard delivery on every order, with no minimum spend. Worldwide delivery is available. Orders to Nigeria pay the rider's delivery fee for their address, separately from the order. Never quote a delivery price, minimum spend or courier, and never invent an international rate.
 
 Target audience: women aged 25–50 who appreciate fine jewellery; gift-buyers (partners, parents).
 

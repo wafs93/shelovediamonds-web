@@ -200,6 +200,7 @@ test('cart: Checkout posts ids, quantities and options only (no prices) to the s
   });
   const payload = get('checkoutPayload(getCart())');
   assert.deepEqual(JSON.parse(JSON.stringify(payload)), {
+    country: 'GB',
     items: [{ id: 'abayo-infinity', quantity: 2, variant: 'Rose Gold' }],
   });
   const cartJs = read('js/cart.js');
@@ -223,4 +224,37 @@ test('cart: the WhatsApp order message has no emoji and the whole text is URL-en
   assert.equal(decodeURIComponent(text), message);
 
   assert.doesNotMatch(read('checkout.html'), /\p{Extended_Pictographic}/u, 'the checkout page message has no emoji either');
+});
+
+test('Nigeria: checkout takes Nigerian addresses only and says the rider fee is separate', async () => {
+  const { created } = setup();
+  const res = await call({ country: 'NG', items: [{ id: 'abayo-infinity', quantity: 1 }] });
+  assert.equal(res.statusCode, 200);
+  const [params] = created;
+  assert.deepEqual(params.shipping_address_collection, { allowed_countries: ['NG'] });
+  assert.equal(params.shipping_options.length, 1);
+  const rate = params.shipping_options[0].shipping_rate_data;
+  assert.equal(rate.fixed_amount.amount, 0);
+  assert.equal(rate.display_name, 'Nigeria delivery (rider fee paid separately)');
+  assert.match(params.custom_text.submit.message, /not included in this payment/);
+});
+
+test('an unsupported delivery country is refused', async () => {
+  for (const country of ['US', 'ng', '', {}]) {
+    const { created } = setup();
+    const res = await call({ country, items: [{ id: 'abayo-infinity', quantity: 1 }] });
+    assert.equal(res.statusCode, 400);
+    assert.equal(created.length, 0);
+  }
+});
+
+test('Nigeria: the bag sends the country and the WhatsApp message does not promise free delivery', () => {
+  const { get } = loadStorefront({
+    cart: [{ key: 'a', id: 'abayo-infinity', name: 'Abayo', variant: 'Default', price: 149, quantity: 1, image: '' }],
+  });
+  get("setDeliveryCountry('NG')");
+  assert.equal(get('checkoutPayload(getCart())').country, 'NG');
+  const message = get('whatsappOrderMessage(getCart())');
+  assert.match(message, /Delivery: Nigeria \(rider fee to be confirmed\)\nTotal before delivery: £149/);
+  assert.doesNotMatch(message, /Free/);
 });

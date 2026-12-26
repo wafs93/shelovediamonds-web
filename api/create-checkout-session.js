@@ -1,6 +1,6 @@
 /* ============================================
    SHELOVEDIAMONDS — STRIPE CHECKOUT SESSION API
-   POST { items: [{ id, quantity, size?, variant? }] }
+   POST { items: [{ id, quantity, size?, variant? }], country?: 'GB' | 'NG' }
      -> { url } of a Stripe Checkout page for exactly that bag.
    - Prices come from Sanity on the server. Any price sent by the
      browser is ignored.
@@ -155,17 +155,29 @@ function buildLineItems(items, productsById) {
   return { lineItems };
 }
 
-function sessionParams(lineItems) {
-  return {
+/* Delivery per destination. A Nigerian order pays the rider's fee separately,
+   once it is confirmed for the address, so Stripe charges nothing for it and
+   the shopper is told so before paying. */
+const DELIVERY = {
+  GB: { name: 'Free UK Standard Delivery' },
+  NG: {
+    name: 'Nigeria delivery (rider fee paid separately)',
+    message: "Your delivery fee is the rider's charge to your address. It is not included in this payment. We will confirm it with you before your order is sent.",
+  },
+};
+
+function sessionParams(lineItems, country) {
+  const delivery = DELIVERY[country];
+  const params = {
     mode: 'payment',
     line_items: lineItems,
-    shipping_address_collection: { allowed_countries: ['GB'] },
+    shipping_address_collection: { allowed_countries: [country] },
     shipping_options: [
       {
         shipping_rate_data: {
           type: 'fixed_amount',
           fixed_amount: { amount: 0, currency: 'gbp' },
-          display_name: 'Free UK Standard Delivery',
+          display_name: delivery.name,
         },
       },
     ],
@@ -174,6 +186,13 @@ function sessionParams(lineItems) {
     success_url: SUCCESS_URL,
     cancel_url: CANCEL_URL,
   };
+  if (delivery.message) {
+    params.custom_text = {
+      shipping_address: { message: delivery.message },
+      submit: { message: delivery.message },
+    };
+  }
+  return params;
 }
 
 module.exports = async function handler(req, res) {
@@ -201,6 +220,13 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // Older cached pages send no country: they only ever offered UK delivery
+  const country = body.country == null ? 'GB' : body.country;
+  if (country !== 'GB' && country !== 'NG') {
+    res.status(400).json({ error: 'Please choose United Kingdom or Nigeria for delivery, or contact us.' });
+    return;
+  }
+
   let productsById;
   try {
     productsById = await fetchProducts([...new Set(checked.items.map((i) => i.id))]);
@@ -217,7 +243,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const session = await getStripe().checkout.sessions.create(sessionParams(built.lineItems));
+    const session = await getStripe().checkout.sessions.create(sessionParams(built.lineItems, country));
     res.status(200).json({ url: session.url });
   } catch (err) {
     console.error('Stripe session failed:', err.type || '', err.message);

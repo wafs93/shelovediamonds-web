@@ -5,10 +5,13 @@
 
 /* ── DELIVERY ──
    The one place delivery wording lives. UK standard delivery is free on
-   every order, with no minimum spend. No international rate is published. */
+   every order, with no minimum spend. No international rate is published.
+   Nigerian orders pay the rider's fee for their address separately. */
 const SLD_DELIVERY = {
   uk: 'Free UK standard delivery',
   worldwide: 'Worldwide delivery available',
+  nigeria: 'Nigeria: rider delivery fee based on your address',
+  nigeriaNote: "Your delivery fee is the rider's charge to your address. It is not included in this total. We confirm it with you before your order is sent.",
 };
 const SLD_DELIVERY_LINE = `${SLD_DELIVERY.uk} · ${SLD_DELIVERY.worldwide}`;
 

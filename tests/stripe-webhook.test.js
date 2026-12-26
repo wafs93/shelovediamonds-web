@@ -484,3 +484,16 @@ test('README documents the new environment variables', () => {
     assert.match(readme, new RegExp(`\\| \`${name}\` \\|`), name);
   }
 });
+
+test('email: a Nigerian order says the rider fee is not paid yet', () => {
+  const session = fullSession({
+    collected_information: null,
+    total_details: { amount_discount: 0, amount_shipping: 0 },
+    shipping_details: { name: 'Ada Obi', address: { line1: '5 Allen Avenue', city: 'Ikeja', state: 'Lagos', country: 'NG' } },
+  });
+  const { text, html } = buildOrderEmail(session);
+  for (const body of [text, html]) {
+    assert.match(body, /NOT PAID YET\. Confirm the rider fee/);
+  }
+  assert.doesNotMatch(text, /Delivery: Free/);
+});

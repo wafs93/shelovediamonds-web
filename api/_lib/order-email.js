@@ -140,6 +140,9 @@ function orderSummary(session) {
   const items = ((session.line_items && session.line_items.data) || []).map((i) => lineItemDetails(i, currency));
   const discount = Number(totals.amount_discount) || 0;
   const delivery = Number(totals.amount_shipping) || 0;
+  // Nigerian orders are not charged for delivery in Stripe (create-checkout-session.js)
+  const toNigeria = Boolean(shipping && shipping.address && shipping.address.country === 'NG');
+  const noCharge = toNigeria ? 'NOT PAID YET. Confirm the rider fee with the customer before sending' : 'Free';
   const name = oneLine((shipping && shipping.name) || customer.name || customer.individual_name || 'a customer');
 
   return {
@@ -151,7 +154,7 @@ function orderSummary(session) {
     subtotal: money(session.amount_subtotal, currency),
     promotionCodes: promotionLabels(session),
     discount: discount ? `-${money(discount, currency)}` : '',
-    delivery: delivery ? money(delivery, currency) : 'Free',
+    delivery: delivery ? money(delivery, currency) : noCharge,
     total: money(session.amount_total, currency),
     customerName: name,
     customerEmail: oneLine(customer.email),

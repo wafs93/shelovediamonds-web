@@ -88,7 +88,7 @@ test('the WhatsApp order message names the delivery the shopper picked', () => {
 });
 
 test('both AI brand prompts state free UK standard delivery and forbid inventing rates', () => {
-  const line = 'Delivery: free UK standard delivery on every order, with no minimum spend. Worldwide delivery is available. Never quote a delivery price, minimum spend or courier, and never invent an international rate.';
+  const line = 'Delivery: free UK standard delivery on every order, with no minimum spend. Worldwide delivery is available. Orders to Nigeria pay the rider\'s delivery fee for their address, separately from the order. Never quote a delivery price, minimum spend or courier, and never invent an international rate.';
   assert.ok(read('dashboard.html').includes(line));
   assert.ok(read('api/auto-post.js').includes(line));
 });

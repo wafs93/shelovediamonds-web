@@ -6,6 +6,27 @@
 /* Cart is managed in nav.js (getCart, saveCart, addToCart, updateCartCount)
    This file adds the cart page rendering and checkout helpers */
 
+/* Where the order is going: 'GB' (free delivery) or 'NG' (the rider's fee is
+   paid separately). Remembered per browser; anything else counts as GB. */
+const DELIVERY_COUNTRY_KEY = 'sld_delivery_country';
+
+function getDeliveryCountry() {
+  try {
+    return localStorage.getItem(DELIVERY_COUNTRY_KEY) === 'NG' ? 'NG' : 'GB';
+  } catch {
+    return 'GB';
+  }
+}
+
+function setDeliveryCountry(country) {
+  try {
+    localStorage.setItem(DELIVERY_COUNTRY_KEY, country === 'NG' ? 'NG' : 'GB');
+  } catch { /* storage blocked: stays on UK delivery */ }
+  renderCartPage('cart-container');
+  const select = document.getElementById('delivery-country');
+  if (select && select.focus) select.focus();
+}
+
 function renderCartPage(containerId) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -26,6 +47,7 @@ function renderCartPage(containerId) {
   }
 
   const subtotal = cart.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+  const toNigeria = getDeliveryCountry() === 'NG';
 
   container.innerHTML = `
     <div class="cart-layout">
@@ -65,10 +87,18 @@ function renderCartPage(containerId) {
           <span>Subtotal</span>
           <span>${formatPrice(subtotal)}</span>
         </div>
+        <div class="cart-summary__row cart-summary__country">
+          <label for="delivery-country">Deliver to</label>
+          <select id="delivery-country" onchange="setDeliveryCountry(this.value)">
+            <option value="GB"${toNigeria ? '' : ' selected'}>United Kingdom</option>
+            <option value="NG"${toNigeria ? ' selected' : ''}>Nigeria</option>
+          </select>
+        </div>
         <div class="cart-summary__row">
           <span>Delivery</span>
-          <span style="color:var(--gold)">Free</span>
+          <span style="color:var(--gold)">${toNigeria ? 'Rider fee, paid separately' : 'Free'}</span>
         </div>
+        ${toNigeria ? `<p class="cart-summary__delivery-note">${SLD_DELIVERY.nigeriaNote}</p>` : ''}
         <div class="cart-summary__row cart-summary__total">
           <span>Total</span>
           <span>${formatPrice(subtotal)}</span>
@@ -85,7 +115,7 @@ function renderCartPage(containerId) {
           Continue Shopping
         </a>
         <div class="cart-summary__note">
-          ${SLD_DELIVERY.uk} on every order. ${SLD_DELIVERY.worldwide}.
+          ${toNigeria ? `${SLD_DELIVERY.nigeria}.` : `${SLD_DELIVERY.uk} on every order. ${SLD_DELIVERY.worldwide}.`}
         </div>
       </div>
     </div>`;
@@ -135,6 +165,7 @@ function showCartNotice(message) {
    on the server, so none are sent from here. */
 function checkoutPayload(cart) {
   return {
+    country: getDeliveryCountry(),
     items: cart.map(item => ({
       id: item.id,
       quantity: item.quantity,
@@ -217,8 +248,9 @@ function whatsappOrderMessage(cart) {
     'Items:',
     ...lines,
     '',
-    `Delivery: ${SLD_DELIVERY.uk}`,
-    `Total: ${formatPrice(subtotal)}`,
+    ...(getDeliveryCountry() === 'NG'
+      ? ['Delivery: Nigeria (rider fee to be confirmed)', `Total before delivery: ${formatPrice(subtotal)}`]
+      : [`Delivery: ${SLD_DELIVERY.uk}`, `Total: ${formatPrice(subtotal)}`]),
     '',
     'Please confirm my order and send payment details. Thank you!',
   ].join('\n');
@@ -355,6 +387,21 @@ cartStyles.textContent = `
     color: var(--text-mid);
     padding: 10px 0;
     border-bottom: 1px solid var(--border-soft);
+  }
+  .cart-summary__country { align-items: center; }
+  .cart-summary__country select {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: var(--charcoal);
+    background: var(--white);
+    border: 1px solid var(--border-soft);
+    padding: 8px 10px;
+  }
+  .cart-summary__delivery-note {
+    font-size: 0.75rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin: 10px 0 0;
   }
   .cart-summary__total {
     font-family: var(--font-serif);
