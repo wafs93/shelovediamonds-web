@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk &amp; Wholesale Jewellery Orders | SheLoveDiamonds</title>
+  <meta name="description" content="Order SheLoveDiamonds jewellery in bulk for shops, events and gifts. Choose your pieces, tell us how many you need and we will send you a quote." />
+  <link rel="canonical" href="https://www.shelovediamonds.co.uk/bulk-orders" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SheLoveDiamonds" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:title" content="Bulk &amp; Wholesale Jewellery Orders | SheLoveDiamonds" />
+  <meta property="og:description" content="Order SheLoveDiamonds jewellery in bulk for shops, events and gifts. Choose your pieces, tell us how many you need and we will send you a quote." />
+  <meta property="og:url" content="https://www.shelovediamonds.co.uk/bulk-orders" />
+  <meta property="og:image" content="https://www.shelovediamonds.co.uk/images/abayo-rainbow-white.jpeg" />
+  <meta property="og:image:width" content="1248" />
+  <meta property="og:image:height" content="832" />
+  <meta property="og:image:alt" content="White gold Abayo Infinity Rainbow bangle with a multicolour Moissanite infinity symbol" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="./css/style.css?v=20260929" />
+  <style>
+    .bulk-hero {
+      padding: 140px var(--section-pad) 80px;
+      background: var(--cream);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .bulk-hero__eyebrow {
+      font-family: var(--font-sans); font-weight: 400; line-height: 1.6;
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bulk-hero__eyebrow::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .bulk-hero__title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.4rem, 5vw, 4.5rem);
+      font-weight: 400;
+      color: var(--charcoal);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .bulk-hero__title em { font-style: italic; color: var(--gold); }
+
+    .bulk-hero__sub {
+      font-size: 0.85rem;
+      color: var(--text-mid);
+      line-height: 1.8;
+      max-width: 480px;
+    }
+
+    /* Form */
+    .bulk-form-wrap {
+      padding: 64px var(--section-pad) 80px;
+      background: var(--white);
+    }
+    .bulk-form-wrap > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+
+    .bulk-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      list-style: none;
+      margin: 0;
+      padding: 40px var(--section-pad);
+      background: var(--charcoal);
+      color: var(--cream);
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    .bulk-steps strong { display: block; font-family: var(--font-serif); font-size: 1.1rem; font-weight: 400; color: var(--gold); margin-bottom: 4px; }
+
+    .bulk-piece {
+      display: grid;
+      grid-template-columns: 2.2fr 1.3fr 1fr 44px;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    .bulk-piece__remove {
+      height: 48px;
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--text-mid);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .bulk-piece:only-child .bulk-piece__remove { visibility: hidden; }
+    .bulk-add {
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--gold);
+      color: var(--charcoal);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      padding: 4px 0;
+      margin-bottom: 36px;
+      cursor: pointer;
+    }
+    .bulk-error { border: 1px solid #c0392b; background: #fdf1ef; color: #8e2a1f; font-size: 0.8rem; line-height: 1.5; padding: 10px 12px; margin-top: 12px; }
+    .bulk-error[hidden] { display: none; }
+    .form-submit.bulk-whatsapp { background: transparent; color: var(--charcoal); border: 1px solid var(--border-soft); }
+    .form-submit.bulk-whatsapp:hover { background: var(--cream); }
+    .bulk-trap { position: absolute; left: -9999px; }
+    .form-submit:disabled { opacity: 0.7; cursor: progress; }
+
+    .bulk-form__title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--charcoal);
+      margin-bottom: 40px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--border-soft);
+      background: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      color: var(--charcoal);
+      outline: none;
+      transition: border-color 0.25s;
+      appearance: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.6;
+    }
+
+    .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B5E54' stroke-width='1.2' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-color: var(--cream);
+      cursor: pointer;
+    }
+
+    .form-submit {
+      width: 100%;
+      padding: 18px 32px;
+      background: var(--charcoal);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 8px;
+    }
+
+    .form-submit:hover { background: var(--charcoal-mid); }
+
+    .form-note {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+
+    /* Success */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .form-success__icon {
+      width: 60px;
+      height: 60px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      color: var(--gold);
+    }
+
+    .form-success__title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      color: var(--charcoal);
+      margin-bottom: 12px;
+    }
+
+    .form-success__text {
+      font-size: 0.82rem;
+      color: var(--text-mid);
+      line-height: 1.8;
+    }
+
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .bulk-steps { grid-template-columns: 1fr; gap: 20px; }
+      .bulk-piece { grid-template-columns: 1fr 1fr 44px; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft); }
+      .bulk-piece > :first-child { grid-column: 1 / -1; }
+      .bulk-hero { padding: 110px var(--section-pad) 60px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+
+  <div class="bulk-hero">
+    <h1 class="bulk-hero__eyebrow">Bulk &amp; Wholesale Orders</h1>
+    <p class="bulk-hero__title">Ordering in <em>quantity?</em></p>
+    <p class="bulk-hero__sub">
+      For shops, events and gifts. Choose your pieces, tell us how many you need,
+      and we will send you a price for your order.
+    </p>
+  </div>
+
+  <ol class="bulk-steps">
+    <li><strong>1. Choose</strong>Pick your pieces and enter how many of each.</li>
+    <li><strong>2. Get your quote</strong>We reply with a price, delivery cost and timing.</li>
+    <li><strong>3. Confirm</strong>You only pay once you have agreed the quote.</li>
+  </ol>
+
+  <div class="bulk-form-wrap">
+    <h2 class="bulk-form__title" id="bulk-title">Request a Quote</h2>
+
+    <form id="bulk-form" novalidate>
+      <div id="bulk-pieces"></div>
+      <button type="button" class="bulk-add" id="bulk-add">+ Add another piece</button>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="bulk-name">Your Name *</label>
+          <input class="form-input" type="text" id="bulk-name" autocomplete="name" maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bulk-business">Business Name</label>
+          <input class="form-input" type="text" id="bulk-business" autocomplete="organization" maxlength="120" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="bulk-email">Email Address *</label>
+          <input class="form-input" type="email" id="bulk-email" autocomplete="email" maxlength="200" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bulk-phone">Phone or WhatsApp *</label>
+          <input class="form-input" type="tel" id="bulk-phone" autocomplete="tel" maxlength="40" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="bulk-country">Delivery Country *</label>
+          <input class="form-input" type="text" id="bulk-country" autocomplete="country-name" maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bulk-date">Needed By</label>
+          <input class="form-input" type="date" id="bulk-date" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="bulk-notes">Notes</label>
+        <textarea class="form-textarea" id="bulk-notes" maxlength="1500" placeholder="Sizes, names or initials, packaging, or anything else we should know"></textarea>
+      </div>
+      <div class="bulk-trap" aria-hidden="true">
+        <label for="bulk-website">Leave this empty</label>
+        <input type="text" id="bulk-website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <p class="bulk-error" id="bulk-error" role="alert" hidden></p>
+      <button class="form-submit" type="submit" id="bulk-submit">Request a Quote</button>
+      <button class="form-submit bulk-whatsapp" type="button" id="bulk-whatsapp">Send on WhatsApp</button>
+      <p class="form-note">We use your details only to reply to this request.</p>
+    </form>
+
+    <div class="form-success" id="bulk-success" role="status" tabindex="-1">
+      <h3 class="form-success__title">Request Sent</h3>
+      <p class="form-success__text">Thank you. We will reply by email or phone with your quote.</p>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="./js/sanity-config.js?v=20260720"></script>
+  <script src="./js/sanity-client.js?v=20261026"></script>
+  <script src="./js/products.js?v=20261228"></script>
+  <script src="./js/nav.js?v=20261228"></script>
+  <script src="./js/cart.js?v=20261228"></script>
+  <script src="./js/bulk-orders.js?v=20261228"></script>
+</body>
+</html>

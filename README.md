@@ -77,6 +77,10 @@ After each paid Checkout, Stripe calls `/api/stripe-webhook`, which emails the o
 - If the email cannot be sent, the endpoint answers 500 and Stripe retries later.
 - Setup: in the Stripe Dashboard (Developers → Webhooks) add the endpoint above for `checkout.session.completed`, copy its signing secret into `STRIPE_WEBHOOK_SECRET`, and set the Zoho variables. Then use **Send test webhook**, or `stripe trigger checkout.session.completed` with the Stripe CLI, and check the email arrives.
 
+## Bulk orders
+
+`/bulk-orders` lets a customer list pieces and quantities and ask for a quote. `/api/bulk-enquiry` emails it to `ORDER_NOTIFY_EMAIL` with the same Zoho variables as the order emails; replying goes to the customer. No bulk prices are shown, because each order is quoted by hand. **Send on WhatsApp** sends the same request as a message instead.
+
 ## Customer reviews
 
 - Customers send a review from the product page. `api/reviews.js` checks it and saves it to Sanity as a **draft**, which the public website cannot read.

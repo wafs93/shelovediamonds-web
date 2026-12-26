@@ -15,6 +15,7 @@ const STATIC_PAGES = [
   { path: '/', priority: '1.0' },
   { path: '/shop', priority: '0.9' },
   { path: '/our-story', priority: '0.6' },
+  { path: '/bulk-orders', priority: '0.7' },
   { path: '/contact', priority: '0.5' },
 ];
 

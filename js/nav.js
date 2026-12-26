@@ -34,6 +34,7 @@ function injectNav(activePage = '') {
       { id: 'home',      label: 'Home',      href: '/index.html' },
       { id: 'shop',      label: 'Shop',      href: '/shop.html' },
       { id: 'story',     label: 'Our Story', href: '/our-story.html' },
+      { id: 'bulk',      label: 'Bulk Orders', href: '/bulk-orders.html' },
       { id: 'contact',   label: 'Contact',   href: '/contact.html' },
     ];
 
@@ -162,6 +163,7 @@ function injectFooter() {
           <ul>
             <li><a href="/our-story.html">Our Story</a></li>
             <li><a href="/about.html">About Us</a></li>
+            <li><a href="/bulk-orders.html">Bulk Orders</a></li>
             <li><a href="/contact.html">Contact</a></li>
           </ul>
         </div>
@@ -339,6 +341,12 @@ function showToast(msg) {
 /* Mobile nav styles — injected */
 const mobileStyles = document.createElement('style');
 mobileStyles.textContent = `
+  .nav__links a, .nav__cta { white-space: nowrap; }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .nav__links { gap: 20px; }
+    .nav__links a { letter-spacing: 0.1em; }
+    .nav__cta { padding-left: 14px; padding-right: 14px; }
+  }
   .nav__mobile {
     display: none;
     position: fixed;
