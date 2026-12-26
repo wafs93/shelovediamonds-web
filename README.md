@@ -81,6 +81,8 @@ After each paid Checkout, Stripe calls `/api/stripe-webhook`, which emails the o
 
 `/bulk-orders` lets a customer list pieces and quantities and ask for a quote. `/api/bulk-enquiry` emails it to `ORDER_NOTIFY_EMAIL` with the same Zoho variables as the order emails; replying goes to the customer. No bulk prices are shown, because each order is quoted by hand. **Send on WhatsApp** sends the same request as a message instead.
 
+The Contact page form emails the same address through `/api/contact`.
+
 ## Customer reviews
 
 - Customers send a review from the product page. `api/reviews.js` checks it and saves it to Sanity as a **draft**, which the public website cannot read.

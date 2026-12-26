@@ -240,6 +240,10 @@
       line-height: 1.6;
     }
 
+    .form-submit:disabled { opacity: 0.7; cursor: progress; }
+    .form-error { border: 1px solid #c0392b; background: #fdf1ef; color: #8e2a1f; font-size: 0.8rem; line-height: 1.5; padding: 10px 12px; }
+    .form-error[hidden] { display: none; }
+
     /* Success */
     .form-success {
       display: none;
@@ -373,7 +377,7 @@
     <div class="contact-form-wrap">
       <h2 class="contact-form__title">Send a Message</h2>
 
-      <form id="contact-form" onsubmit="handleContactForm(event)">
+      <form id="contact-form">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label" for="first-name">First Name *</label>
@@ -404,10 +408,16 @@
 
         <div class="form-group">
           <label class="form-label" for="message">Message *</label>
-          <textarea class="form-textarea" id="message" required placeholder="Tell us what you're looking for..."></textarea>
+          <textarea class="form-textarea" id="message" maxlength="3000" required placeholder="Tell us what you're looking for..."></textarea>
         </div>
 
-        <button class="form-submit" type="submit">Send Message</button>
+        <div style="position:absolute;left:-9999px" aria-hidden="true">
+          <label for="contact-website">Leave this empty</label>
+          <input type="text" id="contact-website" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <p class="form-error" id="contact-error" role="alert" hidden></p>
+        <button class="form-submit" type="submit" id="contact-submit">Send Message</button>
         <p class="form-note">
           We typically respond within 24 hours. For urgent enquiries, WhatsApp is fastest.
         </p>
@@ -439,11 +449,44 @@
       injectNav('contact');
       injectFooter();
 
-      function handleContactForm(e) {
+      const form = document.getElementById('contact-form');
+      const button = document.getElementById('contact-submit');
+      const errorEl = document.getElementById('contact-error');
+      const value = id => document.getElementById(id).value.trim();
+
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        document.getElementById('contact-form').style.display = 'none';
-        document.getElementById('form-success').style.display = 'block';
-      }
+        errorEl.hidden = true;
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              firstName: value('first-name'),
+              lastName: value('last-name'),
+              email: value('email'),
+              type: value('enquiry-type'),
+              message: value('message'),
+              website: value('contact-website'),
+            }),
+          });
+          const reply = await res.json().catch(() => ({}));
+          if (!res.ok || !reply.ok) throw new Error(reply.error || "We couldn't send this. Please try again, or contact us on WhatsApp.");
+          // Only say "Message Sent" once the server has sent it
+          form.style.display = 'none';
+          document.getElementById('form-success').style.display = 'block';
+        } catch (err) {
+          errorEl.textContent = err instanceof TypeError
+            ? "We couldn't reach the website. Please check your connection, or contact us on WhatsApp."
+            : err.message;
+          errorEl.hidden = false;
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Send Message';
+        }
+      });
     });
   </script>
 </body>
