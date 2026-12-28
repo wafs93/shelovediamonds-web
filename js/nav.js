@@ -186,7 +186,7 @@ function injectFooter() {
           &copy; 2026 <span>SheLoveDiamonds</span>. United Kingdom & Sierra Leone. All rights reserved.
         </p>
         <p class="footer__credit">
-          Designed by <a href="https://wafsdesign.com" target="_blank">WafsDesign</a>
+          Designed by <a href="https://wafstech.com" target="_blank" rel="noopener">Wafs Tech</a>
         </p>
       </div>
     `;
