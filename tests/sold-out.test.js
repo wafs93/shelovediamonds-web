@@ -133,7 +133,7 @@ test('the Sanity mapping keeps a missing price missing, and drops the per-produc
 
 test('product page disables Add to Bag and Buy Now and shows "Sold out" instead of a price', () => {
   const html = read('product.html');
-  assert.match(html, /priceEl\.textContent = soldOut \? 'Sold out' : formatPrice\(product\.price\)/);
+  assert.match(html, /priceEl\.textContent = soldOut \? unavailableLabel\(product\) : formatPrice\(product\.price\)/);
   assert.match(html, /\['add-to-cart-btn', 'buy-now-btn'\]\.forEach[\s\S]*?btn\.disabled = true/);
   assert.match(html, /if \(soldOut\) return false;/);
 });

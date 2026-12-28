@@ -9,7 +9,7 @@ export const productType = defineType({
     defineField({name: 'name', title: 'Name', type: 'string', validation: (rule) => rule.required()}),
     defineField({name: 'slug', title: 'Slug', type: 'slug', options: {source: 'name', maxLength: 96}, validation: (rule) => rule.required()}),
     defineField({name: 'category', title: 'Category', type: 'string', validation: (rule) => rule.required()}),
-    defineField({name: 'badge', title: 'Badge', type: 'string'}),
+    defineField({name: 'badge', title: 'Badge', type: 'string', description: 'Optional, e.g. New. Use Coming soon with an empty price to show Coming soon instead of Sold out'}),
     defineField({
       name: 'price',
       title: 'Price',

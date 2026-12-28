@@ -750,10 +750,10 @@
   </div>
 
   <script src="js/sanity-config.js"></script>
-  <script src="js/sanity-client.js?v=20261026"></script>
-  <script src="js/products.js?v=20261229"></script>
-  <script src="js/nav.js?v=20261229"></script>
-  <script src="js/cart.js?v=20261229"></script>
+  <script src="js/sanity-client.js?v=20261230"></script>
+  <script src="js/products.js?v=20261230"></script>
+  <script src="js/nav.js?v=20261230"></script>
+  <script src="js/cart.js?v=20261230"></script>
   <script>
     /* ── AUTH ──
        The password is checked on the server (/api/dashboard-login), which
@@ -897,7 +897,7 @@ Always write polished luxury copy. Ready to use. Concise. No asterisks or markdo
     /* Brand prompt plus the live product list, so prices always match Sanity */
     async function systemPrompt() {
       await ensureProductsLoaded();
-      const lines = SLD_PRODUCTS.map(p => `- ${p.name}: ${isProductSoldOut(p) ? 'sold out, do not quote a price' : formatPrice(p.price)}`);
+      const lines = SLD_PRODUCTS.map(p => `- ${p.name}: ${isProductSoldOut(p) ? `${unavailableLabel(p).toLowerCase()}, do not quote a price` : formatPrice(p.price)}`);
       return `${SYSTEM}\n\nLive product data (current prices):\n${lines.join('\n')}`;
     }
 

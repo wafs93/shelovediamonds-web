@@ -212,9 +212,15 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = { hasValidPrice, isProductSoldOut };
 }
 
-/* Grid badge: "Sold out" replaces New / Bestseller etc. */
+/* What an unavailable piece says instead of a price. With the badge "Coming soon"
+   it reads Coming soon; otherwise Sold out. Neither can be bought. */
+function unavailableLabel(p) {
+  return /^coming soon$/i.test(String(p.badge || '').trim()) ? 'Coming soon' : 'Sold out';
+}
+
+/* Grid badge: "Sold out" (or "Coming soon") replaces New / Bestseller etc. */
 function productBadge(p) {
-  return isProductSoldOut(p) ? 'Sold out' : (p.badge || '');
+  return isProductSoldOut(p) ? unavailableLabel(p) : (p.badge || '');
 }
 
 /* Price text for cards and the product page; empty when sold out (never £0) */
@@ -262,7 +268,7 @@ function productMaterial(p) {
 
 function productNoun(p) {
   if (/bangle/i.test(productText(p)) && p.category === 'Bracelets') return 'Bangle';
-  return { Bracelets: 'Bracelet', Personalised: 'Bracelet', Cufflinks: 'Cufflinks', Earrings: 'Earrings' }[p.category] || 'Jewellery';
+  return { Bracelets: 'Bracelet', Personalised: 'Bracelet', Cufflinks: 'Cufflinks', Earrings: 'Earrings', Necklaces: 'Necklace' }[p.category] || 'Jewellery';
 }
 
 /* Alt text for image `index` (images[i] shows variants[i], matching product.html) */

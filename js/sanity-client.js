@@ -34,6 +34,35 @@ function buildSanityProductsQuery() {
   }`;
 }
 
+/* Photos kept with the site for products that have none uploaded in Sanity,
+   keyed by slug, in the same order as the product's gold tones. Uploading
+   photos in Sanity replaces these. */
+const SITE_PHOTOS = {
+  'magnetic-back-earrings': [
+    '/images/products/magnetic-back-earrings-yellow-gold.jpg',
+    '/images/products/magnetic-back-earrings-white-gold.jpg',
+    '/images/products/magnetic-back-earrings-rose-gold.jpg',
+  ],
+  'odigba-link-necklace-collection': [
+    '/images/products/odigba-link-necklace-1.jpg',
+    '/images/products/odigba-link-necklace-2.jpg',
+    '/images/products/odigba-link-necklace-3.jpg',
+  ],
+};
+
+/* -> { mainImage, images } */
+function productPhotos(item) {
+  const uploaded = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
+  if (!item.mainImage && !uploaded.length && Object.prototype.hasOwnProperty.call(SITE_PHOTOS, item.slug)) {
+    const photos = SITE_PHOTOS[item.slug];
+    return { mainImage: photos[0], images: photos.slice() };
+  }
+  return {
+    mainImage: item.mainImage || '',
+    images: Array.isArray(item.images) && item.images.length ? item.images : [item.mainImage || ''],
+  };
+}
+
 async function fetchSanityProducts() {
   if (!sanityConfigIsReady()) return null;
 
@@ -69,8 +98,7 @@ async function fetchSanityProducts() {
       fullDesc: item.fullDesc || '',
       variants: Array.isArray(item.variants) && item.variants.length ? item.variants : ['Default'],
       sizes: Array.isArray(item.sizes) ? item.sizes.filter(Boolean) : [],
-      mainImage: item.mainImage || '',
-      images: Array.isArray(item.images) && item.images.length ? item.images : [item.mainImage || ''],
+      ...productPhotos(item),
       details: Array.isArray(item.details) ? item.details : [],
       inStock: typeof item.inStock === 'boolean' ? item.inStock : true,
       isPersonalised: Boolean(item.isPersonalised),
