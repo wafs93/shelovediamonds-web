@@ -43,6 +43,11 @@ const SITE_PHOTOS = {
     '/images/products/abayo-infinity-link-chain-white-gold.jpg',
     '/images/products/abayo-infinity-link-chain-rose-gold.jpg',
   ],
+  'interwoven-diamond-ring': [
+    '/images/products/interwoven-diamond-ring-yellow-gold.jpg',
+    '/images/products/interwoven-diamond-ring-white-gold.jpg',
+    '/images/products/interwoven-diamond-ring-rose-gold.jpg',
+  ],
   'powercouple-collection-quatre': [
     '/images/products/powercouple-collection-quatre-yellow-gold.jpg',
     '/images/products/powercouple-collection-quatre-white-gold.jpg',

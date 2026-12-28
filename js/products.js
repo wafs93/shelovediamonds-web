@@ -268,7 +268,7 @@ function productMaterial(p) {
 
 function productNoun(p) {
   if (/bangle/i.test(productText(p)) && p.category === 'Bracelets') return 'Bangle';
-  return { Bracelets: 'Bracelet', Personalised: 'Bracelet', Cufflinks: 'Cufflinks', Earrings: 'Earrings', Necklaces: 'Necklace' }[p.category] || 'Jewellery';
+  return { Bracelets: 'Bracelet', Personalised: 'Bracelet', Cufflinks: 'Cufflinks', Earrings: 'Earrings', Necklaces: 'Necklace', Rings: 'Ring' }[p.category] || 'Jewellery';
 }
 
 /* Alt text for image `index` (images[i] shows variants[i], matching product.html) */
