@@ -281,7 +281,8 @@
       position: relative;
       display: block;
       overflow: hidden;
-      background: #1D1916;
+      /* A tiny blurred copy holds the frame until the photo arrives */
+      background: #1D1916 var(--lb-preview, none) center / cover no-repeat;
     }
     .lb-frame img {
       width: 100%;
@@ -690,7 +691,7 @@
   <section class="lookbook" id="lookbook" aria-labelledby="lookbook-title">
     <div class="lb-spread lb-spread--noticed">
       <figure class="lb-figure lb-figure--portrait">
-        <a class="lb-frame lb-reveal" href="/shop.html?cat=Cufflinks">
+        <a class="lb-frame lb-reveal" href="/shop.html?cat=Cufflinks" style="--lb-preview:url(data:image/webp;base64,UklGRvYAAABXRUJQVlA4IOoAAAAwBwCdASoYACQAPt1eqE2opSQiMBVaqRAbiWgArDLA+gAVcIdL2HFIiza3mNRrt6cIYKNTavj/zhDNJHB6W562tgAA/jxA0tAnht45HA9a9S+aEeP2bv1MjFEeeVOzxXHP5yHrHPrdjt+xyHC9+BP6M53mEW5jnnB60iOQfKi+tUA7vxoZhtDLn7a4w6PPm01ZO0+3U2VW6uvIHVZIuKL3eb4SRWI4cG5LjDswaWKxL9seIsDwSsHsURwg9hRjjty6w7Pkk07YLzavPyJH8NTYiK8mX8rAh7ZxcF/njKa8qBrFDfuwH8LjgAA=)">
           <img src="images/lookbook-cufflink-cuff.jpg" srcset="images/lookbook/cufflink-cuff-480.webp 480w, images/lookbook/cufflink-cuff-768.webp 768w, images/lookbook/cufflink-cuff-1066.webp 1066w"
                  sizes="(max-width: 768px) 100vw, 44vw" width="1066" height="1600" loading="lazy" decoding="async"
                  alt="Man in a navy suit adjusting his shirt cuff, wearing a round gold cufflink set with sparkling stones">
@@ -704,12 +705,12 @@
         </div>
         <figure class="lb-figure lb-figure--cufflinks" id="lb-cufflinks">
           <div class="lb-stack lb-reveal">
-            <a class="lb-frame is-on" href="/product.html?slug=sunburst-initial-cufflinks" data-name="Sunburst Initial Cufflinks">
+            <a class="lb-frame is-on" href="/product.html?slug=sunburst-initial-cufflinks" data-name="Sunburst Initial Cufflinks" style="--lb-preview:url(data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoYABAAPt1apkyopSOiMAgBEBuJagCdMoMjbE50LgOqZ3isF8PngAD+vhlZW9ljQ6Z/2fLbBV4quHteSiyYDCuYrZmXObSjMl25fzW9+i4sZwDut1qtbFds/EjJP3i0vn0OnlU+JayieBEVOjtVzhylhK6Ms5lm2UtBJI00squCIAAA)">
               <img src="images/lookbook-gold-initial-cufflinks.jpg" srcset="images/lookbook/gold-initial-cufflinks-480.webp 480w, images/lookbook/gold-initial-cufflinks-768.webp 768w, images/lookbook/gold-initial-cufflinks-1200.webp 1200w"
                  sizes="(max-width: 768px) 93vw, 43vw" width="1536" height="1024" loading="lazy" decoding="async"
                  alt="A pair of round gold initial cufflinks, L and A, with the letters set with sparkling stones">
             </a>
-            <a class="lb-frame" href="/product.html?slug=pave-initial-cufflinks" data-name="Pavé Initial Cufflinks">
+            <a class="lb-frame" href="/product.html?slug=pave-initial-cufflinks" data-name="Pavé Initial Cufflinks" style="--lb-preview:url(data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQBACdASoYABAAPt1apkyopSOiMAgBEBuJZgCdMoR4Or+AnGBrWvUGNqQK9OoQAAD+7B9GXL1jxh8oGzYzw29OtezIuXAuykkwjeIPr1Cms8Mrub6qBfSonyrpMFsH0ji/VT5FxAFAdwE+Qs7nKr38UmzH0KT2oMGtCFZ28i+euaoAAAA=)">
               <img src="images/lookbook-white-gold-initial-cufflinks.jpg" srcset="images/lookbook/white-gold-initial-cufflinks-480.webp 480w, images/lookbook/white-gold-initial-cufflinks-768.webp 768w, images/lookbook/white-gold-initial-cufflinks-1200.webp 1200w"
                  sizes="(max-width: 768px) 93vw, 43vw" width="1536" height="1024" loading="lazy" decoding="async"
                  alt="A pair of round white gold tone initial cufflinks, S and T, surrounded by rings of sparkling stones">
@@ -728,7 +729,7 @@
 
     <div class="lb-spread lb-spread--personal">
       <figure class="lb-figure lb-figure--pendant">
-        <div class="lb-frame lb-reveal">
+        <div class="lb-frame lb-reveal" style="--lb-preview:url(data:image/webp;base64,UklGRkwBAABXRUJQVlA4IEABAADwBwCdASoYACQAPt1kqU+opaOiKqgBEBuJYgCdM093CSr5/8R43QBKolo2Z4IEZFN7lx1lX/a7YyvYp22U3Oc+7fW6BgC6+oAA/qSQIiI9gwntrL1wZedMRgR1/wa5S9Y8KEWJPBgann9GXxed/T8cEzf9tFz0kTYYWy2u3e3BRaGIauD8zHPohoETzlTb7iBiAYzn9GlU9J3WcEjIZ9tEYJTmUViH5MlqJ8pAI0M25TvHz7df3rIVui10adYbPsMWL8eQ/u8kYouMcosKJ/GAAZMbpvQoxOmOJS2w7rPXCQJBgobTHjADkEbQWHNdDfuVvJQ5ws/x6hy8qeC03gI6lCgdGDo7HOwpr22bGlBvvmxyjunT+9H4GcBPxp/OTJ4fodtf3+r+wDE7CSTXHUcemGylsFGpcWe+gkJtaC7gAA==)">
           <img class="lb-drift" src="images/lookbook-initial-pendant.jpg" srcset="images/lookbook/initial-pendant-480.webp 480w, images/lookbook/initial-pendant-768.webp 768w, images/lookbook/initial-pendant-1024.webp 1024w"
                  sizes="(max-width: 768px) 72vw, 34vw" width="1024" height="1536" loading="lazy" decoding="async"
                  alt="Initial D pendant on a fine chain, set with sparkling stones, hanging in front of a glass bottle">
@@ -738,7 +739,7 @@
       <div class="lb-personal">
         <h3 class="lb-headline lb-headline--second">Luxury is personal.</h3>
         <figure class="lb-figure lb-figure--heart">
-          <a class="lb-frame lb-reveal" href="/product.html?slug=richie-initial-heart-necklace">
+          <a class="lb-frame lb-reveal" href="/product.html?slug=richie-initial-heart-necklace" style="--lb-preview:url(data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoYABAAPt1cpkyopSOiMAgBEBuJQBOmUABWd0cYpptTvqI3OYAA/sGExENkEarlU61PZ4och23txyoN+u9j0F8TcuIcKnnedXPYxN4UyuVamfPPFyHmMuGhu8PRlpvHKDvtSKRFCu+6lvKyhbIVgWNKs7s2hH9XgkpMvAAA)">
             <img class="lb-drift" src="images/lookbook-heart-initial-pendant.jpg" srcset="images/lookbook/heart-initial-pendant-480.webp 480w, images/lookbook/heart-initial-pendant-960.webp 960w, images/lookbook/heart-initial-pendant-1536.webp 1536w"
                  sizes="(max-width: 768px) 150vw, 54vw" width="1536" height="1024" loading="lazy" decoding="async"
                  alt="Gold heart pendant with the initial F, set with sparkling stones, on a fine gold chain">
