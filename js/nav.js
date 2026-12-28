@@ -155,6 +155,7 @@ function injectFooter() {
             <li><a href="/shop.html?cat=Bracelets">Bracelets</a></li>
             <li><a href="/shop.html?cat=Personalised">Personalised</a></li>
             <li><a href="/shop.html?cat=Bangles">Bangles</a></li>
+            <li><a href="/shop.html?cat=Necklaces">Necklaces</a></li>
           </ul>
         </div>
 
