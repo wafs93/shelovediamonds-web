@@ -137,6 +137,9 @@ h1, h2, h3, h4 {
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
+/* "SheLove" in the rose red of Morayo's printed card; lighter on the dark footer */
+.logo-shelove { color: #A93F5C; }
+.footer .logo-shelove { color: #CF6480; }
 /* Tablets: the full menu needs the room, so the emblem stands alone */
 @media (min-width: 769px) and (max-width: 1100px) {
   .nav__logo-text { display: none; }

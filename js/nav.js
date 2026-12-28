@@ -53,7 +53,7 @@ function injectNav(activePage = '') {
       <a href="/index.html" class="nav__logo" aria-label="SheLoveDiamonds home">
         <img src="/images/logo-emblem-128.webp" alt="" width="143" height="128"
              onerror="this.style.display='none'">
-        <span class="nav__logo-text">SheLoveDiamonds</span>
+        <span class="nav__logo-text"><span class="logo-shelove">SheLove</span>Diamonds</span>
       </a>
 
       <ul class="nav__links">
@@ -126,7 +126,7 @@ function injectFooter() {
           <img src="/images/logo-emblem-480.webp" alt="" width="537" height="480" loading="lazy"
                class="footer__brand-logo"
                onerror="this.style.display='none'">
-          <div class="footer__brand-name">SheLoveDiamonds</div>
+          <div class="footer__brand-name"><span class="logo-shelove">SheLove</span>Diamonds</div>
           <p class="footer__brand-desc">
             From Sierra Leone heritage to the hands of women who know their worth.
             Handcrafted lab-grown diamond jewellery. Made with intention.
