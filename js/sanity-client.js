@@ -38,6 +38,11 @@ function buildSanityProductsQuery() {
    keyed by slug, in the same order as the product's gold tones. Uploading
    photos in Sanity replaces these. */
 const SITE_PHOTOS = {
+  'abayo-infinity-link-chain': [
+    '/images/products/abayo-infinity-link-chain-yellow-gold.jpg',
+    '/images/products/abayo-infinity-link-chain-white-gold.jpg',
+    '/images/products/abayo-infinity-link-chain-rose-gold.jpg',
+  ],
   'magnetic-back-earrings': [
     '/images/products/magnetic-back-earrings-yellow-gold.jpg',
     '/images/products/magnetic-back-earrings-white-gold.jpg',
