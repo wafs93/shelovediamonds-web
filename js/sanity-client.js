@@ -80,6 +80,13 @@ const SITE_PHOTOS = {
   ],
 };
 
+/* Which gold tone each Sanity photo shows (main photo first), for products whose
+   photos are not in the same order as their gold tones */
+const PHOTO_TONES = {
+  'richie-initial-heart-necklace': ['White Gold', 'Yellow Gold', 'Rose Gold'],
+  'abayo-infinity-single-bangle': ['Yellow Gold', 'White Gold'],
+};
+
 /* -> { mainImage, images } */
 function productPhotos(item) {
   const uploaded = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
@@ -87,10 +94,22 @@ function productPhotos(item) {
     const photos = SITE_PHOTOS[item.slug];
     return { mainImage: photos[0], images: photos.slice() };
   }
-  return {
-    mainImage: item.mainImage || '',
-    images: Array.isArray(item.images) && item.images.length ? item.images : [item.mainImage || ''],
-  };
+  // The main photo is the first gold tone and "Images" holds the others, so it
+  // goes at the front. Without it every tone would show the next tone's photo.
+  const main = item.mainImage || uploaded[0] || '';
+  const images = main && !uploaded.includes(main) ? [main, ...uploaded] : uploaded;
+  const order = Object.prototype.hasOwnProperty.call(PHOTO_TONES, item.slug) ? PHOTO_TONES[item.slug] : null;
+  // Skipped once photos are added or removed in Sanity, so it cannot go stale
+  if (order && order.length === images.length) {
+    const byTone = productTones(item).map((tone) => images[order.indexOf(tone)] || '');
+    if (byTone.some(Boolean)) return { mainImage: byTone[0] || main, images: byTone };
+  }
+  return { mainImage: main, images: images.length ? images : [''] };
+}
+
+/* Gold tones without stray spaces or empty rows */
+function productTones(item) {
+  return (Array.isArray(item.variants) ? item.variants : []).map((v) => String(v || '').trim()).filter(Boolean);
 }
 
 async function fetchSanityProducts() {
@@ -126,7 +145,7 @@ async function fetchSanityProducts() {
       price: item.price == null ? null : Number(item.price),
       shortDesc: item.shortDesc || '',
       fullDesc: item.fullDesc || '',
-      variants: Array.isArray(item.variants) && item.variants.length ? item.variants : ['Default'],
+      variants: productTones(item).length ? productTones(item) : ['Default'],
       sizes: Array.isArray(item.sizes) ? item.sizes.filter(Boolean) : [],
       ...productPhotos(item),
       details: Array.isArray(item.details) ? item.details : [],
