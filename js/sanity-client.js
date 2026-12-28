@@ -53,6 +53,11 @@ const SITE_PHOTOS = {
     '/images/products/interwoven-diamond-ring-white-gold.jpg',
     '/images/products/interwoven-diamond-ring-rose-gold.jpg',
   ],
+  'powercouple-collection-trois': [
+    '/images/products/powercouple-collection-trois-yellow-gold.jpg',
+    '/images/products/powercouple-collection-trois-white-gold.jpg',
+    '/images/products/powercouple-collection-trois-rose-gold.jpg',
+  ],
   'powercouple-collection-quatre': [
     '/images/products/powercouple-collection-quatre-yellow-gold.jpg',
     '/images/products/powercouple-collection-quatre-white-gold.jpg',
