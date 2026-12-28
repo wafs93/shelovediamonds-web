@@ -361,7 +361,7 @@ test('the send-once marker id contains a dot, so the public dataset API cannot r
 
 /* ── errors and configuration ── */
 
-test('if the send-once check is unavailable, nothing is sent and Stripe is asked to retry', async () => {
+test('if the send-once check is unavailable, the order is still emailed', async () => {
   fakeSanity({ failCreate: true });
   const retrieved = fakeStripe();
   const sent = fakeMailer();
@@ -372,9 +372,9 @@ test('if the send-once check is unavailable, nothing is sent and Stripe is asked
   } finally {
     logs.restore();
   }
-  assert.equal(res.statusCode, 500);
-  assert.equal(retrieved.length, 0);
-  assert.equal(sent.length, 0);
+  assert.equal(res.statusCode, 200);
+  assert.equal(retrieved.length, 1);
+  assert.equal(sent.length, 1);
 });
 
 test('missing configuration gets a 500 that names only the missing variables in the log', async () => {

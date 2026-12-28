@@ -13,6 +13,8 @@
      second create with the same id, so a retried or duplicated delivery
      cannot send again. The id contains a dot, which keeps it out of the
      public dataset API.
+   - If the marker cannot be written (Sanity down, token not allowed to write),
+     the email is sent anyway.
    - If the email cannot be sent, the marker is removed and Stripe gets a
      500, so Stripe's own retry sends it later.
    - Responses never include error details; logs never include customer data.
@@ -34,7 +36,7 @@ const PAID_STATUSES = new Set(['paid', 'no_payment_required']);
 const STALE_LOCK_MS = 5 * 60 * 1000;
 const MAX_BODY_BYTES = 1024 * 1024;
 
-const REQUIRED_ENV = ['STRIPE_SECRET_KEY', 'SANITY_API_TOKEN', 'ZOHO_SMTP_USER', 'ZOHO_SMTP_PASS', 'ORDER_NOTIFY_EMAIL'];
+const REQUIRED_ENV = ['STRIPE_SECRET_KEY', 'ZOHO_SMTP_USER', 'ZOHO_SMTP_PASS', 'ORDER_NOTIFY_EMAIL'];
 
 /* ── clients (replaceable in tests) ── */
 
@@ -237,13 +239,14 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // The marker only prevents a second copy. If Sanity is down or refuses the
+  // token, the order is still emailed: a repeat email is better than none.
   let claim;
   try {
     claim = await claimOrder(sessionId);
   } catch (err) {
-    logError('send-once check', err);
-    res.status(500).json({ error: 'Temporary error' });
-    return;
+    logError('send-once check (emailing anyway)', err);
+    claim = 'unmarked';
   }
   if (claim === 'sent') {
     res.status(200).json({ received: true, duplicate: true });
@@ -268,16 +271,18 @@ module.exports = async function handler(req, res) {
     });
   } catch (err) {
     logError('sending order email', err);
-    try {
-      await releaseClaim(sessionId);
-    } catch (releaseErr) {
-      logError('releasing send-once marker', releaseErr);
+    if (claim === 'acquired') {
+      try {
+        await releaseClaim(sessionId);
+      } catch (releaseErr) {
+        logError('releasing send-once marker', releaseErr);
+      }
     }
     res.status(500).json({ error: 'Temporary error' });
     return;
   }
 
-  try {
+  if (claim === 'acquired') try {
     await markSent(sessionId);
   } catch (err) {
     // The email went out, so Stripe gets a 200. The marker stays "sending":
