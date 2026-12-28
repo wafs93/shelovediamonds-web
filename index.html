@@ -211,140 +211,179 @@
       background: var(--white);
     }
 
-    /* ── LOOKBOOK ── */
+    /* ── LOOKBOOK ──
+       Two editorial spreads. The first bleeds off the left edge, the second off
+       the right, so the section reads as one diagonal from the man to the heart. */
     .lookbook {
-      background: #14110F;
+      --lb-gap: clamp(32px, 6vw, 112px);
+      background: #12100E;
       color: var(--cream);
-      padding: clamp(80px, 10vw, 150px) var(--section-pad);
+      padding-bottom: clamp(72px, 8vw, 136px);
       overflow: hidden;
     }
-    .lookbook__inner { max-width: 1320px; margin: 0 auto; }
-
-    .lookbook__head {
+    .lb-spread {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      column-gap: 32px;
-      align-items: end;
-      margin-bottom: clamp(56px, 8vw, 120px);
+      column-gap: var(--lb-gap);
     }
-    .lookbook__title {
-      grid-column: 1 / 9;
+    .lb-spread--noticed { grid-template-columns: 44vw minmax(0, 1fr); }
+    .lb-spread--personal {
+      grid-template-columns: minmax(0, 1fr) 54vw;
+      margin-top: clamp(72px, 8vw, 136px);
+      align-items: end;
+    }
+
+    .lb-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 48px;
+      padding: clamp(40px, 6vw, 104px) var(--section-pad) 0 0;
+    }
+    .lb-headline {
       margin: 0;
       font-family: var(--font-serif);
       font-weight: 400;
-      font-size: clamp(2.8rem, 7.2vw, 6.6rem);
-      line-height: 1.02;
-      letter-spacing: -0.015em;
-      text-wrap: balance;
+      font-size: clamp(2.5rem, 5.2vw, 5.4rem);
+      line-height: 1.04;
+      letter-spacing: -0.012em;
       color: var(--cream);
+      text-wrap: balance;
     }
-    .lookbook__lede {
-      grid-column: 9 / 13;
-      margin: 0 0 0.6em;
-      padding-top: 20px;
-      border-top: 1px solid rgba(212, 175, 112, 0.4);
+    .lb-copy {
+      margin: clamp(18px, 2vw, 30px) 0 0;
       max-width: 34ch;
-      font-size: 0.9rem;
-      line-height: 1.9;
-      color: rgba(250, 247, 242, 0.62);
+      font-size: clamp(1rem, 1.15vw, 1.125rem);
+      line-height: 1.65;
+      color: rgba(250, 247, 242, 0.76);
     }
 
-    .lookbook__grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      column-gap: 32px;
-      row-gap: clamp(64px, 9vw, 140px);
+    /* Text links: the rule redraws itself on hover */
+    .lb-explore {
+      display: inline-block;
+      margin-top: clamp(20px, 2.2vw, 34px);
+      padding: 12px 0 10px;
+      font-size: 1rem;
+      color: var(--gold-bright);
+      background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
     }
-    .lookbook__item { margin: 0; }
-    .lb-1 { grid-column: 1 / 6;  grid-row: 1; }
-    .lb-2 { grid-column: 7 / 13; grid-row: 1; align-self: end; }
-    .lb-3 { grid-column: 2 / 6;  grid-row: 2; }
-    .lb-4 { grid-column: 7 / 13; grid-row: 2; align-self: center; }
-    .lb-5 { grid-column: 3 / 11; grid-row: 3; }
+    @media (hover: hover) {
+      .lb-explore:hover { animation: lb-rule 0.9s var(--ease); }
+    }
+    @keyframes lb-rule {
+      0%   { background-size: 100% 1px; background-position: 100% 100%; }
+      45%  { background-size: 0 1px;    background-position: 100% 100%; }
+      46%  { background-size: 0 1px;    background-position: 0 100%; }
+      100% { background-size: 100% 1px; background-position: 0 100%; }
+    }
 
+    .lb-figure { margin: 0; min-width: 0; }
     .lb-frame {
       position: relative;
+      display: block;
       overflow: hidden;
-      background: #1d1916;
+      background: #1D1916;
     }
     .lb-frame img {
-      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 1.4s var(--ease);
+      transition: scale 1.6s var(--ease), opacity 0.9s var(--ease);
     }
-    .lb-frame::after { /* gold keyline, inset like a gallery mat */
-      content: '';
-      position: absolute;
-      inset: 14px;
-      border: 1px solid rgba(212, 175, 112, 0.55);
-      pointer-events: none;
-      transition: inset 0.9s var(--ease), opacity 0.9s var(--ease);
+    @media (hover: hover) {
+      a.lb-frame:hover img { scale: 1.035; }
     }
-    .lookbook__item:hover .lb-frame img { transform: scale(1.04); }
-    .lookbook__item:hover .lb-frame::after { inset: 22px; }
+    .lookbook a:focus-visible, .lookbook button:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 4px;
+    }
 
-    .lb-1 .lb-frame, .lb-3 .lb-frame { aspect-ratio: 2 / 3; }
-    .lb-2 .lb-frame, .lb-4 .lb-frame { aspect-ratio: 3 / 2; }
-    .lb-5 .lb-frame { aspect-ratio: 16 / 9; }
-    .lb-5 .lb-frame img { object-position: 50% 70%; }
+    .lb-figure--portrait .lb-frame { aspect-ratio: 2 / 3; }
+    .lb-figure--cufflinks .lb-frame { aspect-ratio: 3 / 2; }
+    .lb-figure--pendant .lb-frame { aspect-ratio: 4 / 5; }
+    .lb-figure--pendant img { object-position: 50% 60%; }
+    .lb-figure--heart .lb-frame { aspect-ratio: 3 / 2; }
+    .lb-figure--pendant { padding-left: var(--section-pad); }
 
-    .lookbook__item figcaption { margin-top: 22px; }
-    .lookbook__item figcaption::before {
-      content: '';
-      display: block;
-      width: 32px;
-      height: 1px;
-      margin-bottom: 14px;
-      background: var(--gold-bright);
-    }
-    .lb-name {
-      display: block;
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 1.2rem;
-      line-height: 1.3;
-      color: var(--cream);
-    }
-    .lb-note {
-      display: block;
-      margin-top: 6px;
-      font-size: 0.78rem;
-      line-height: 1.7;
-      color: rgba(250, 247, 242, 0.55);
-    }
-    .lb-5 figcaption { text-align: center; }
-    .lb-5 figcaption::before { margin-left: auto; margin-right: auto; }
-
-    .lookbook__cta {
+    .lb-caption {
       display: flex;
-      justify-content: center;
-      margin-top: clamp(64px, 8vw, 110px);
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 24px;
+      min-height: 44px;
+      margin-top: 8px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: rgba(250, 247, 242, 0.72);
     }
-    .lookbook__cta .btn:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .lb-caption a { padding: 10px 0; transition: color 0.3s; }
+    .lb-caption a:hover { color: var(--gold-bright); }
+    .lb-figure--portrait .lb-caption { padding-left: var(--section-pad); }
 
-    /* One reveal for the whole section: each photo opens like a curtain as it scrolls in */
-    .lookbook.is-armed .lb-frame {
+    /* Two photographs of the same table, one frame: the cufflinks change in place */
+    .lb-figure--cufflinks .lb-frame + .lb-frame { display: none; }
+    .lb-switch { display: none; }
+    .lb-figure--cufflinks.has-switch .lb-stack { position: relative; }
+    .lb-figure--cufflinks.has-switch .lb-frame {
+      display: block;
+      transition: opacity 0.9s var(--ease), visibility 0.9s;
+    }
+    .lb-figure--cufflinks.has-switch .lb-frame + .lb-frame { position: absolute; inset: 0; }
+    .lb-figure--cufflinks.has-switch .lb-frame:not(.is-on) { opacity: 0; visibility: hidden; }
+    .has-switch .lb-switch { display: flex; gap: 20px; }
+    .lb-switch button {
+      min-height: 44px;
+      font-size: 0.95rem;
+      color: rgba(250, 247, 242, 0.72);
+      background: linear-gradient(var(--gold-bright), var(--gold-bright)) 0 calc(100% - 8px) / 0 1px no-repeat;
+      transition: color 0.4s, background-size 0.6s var(--ease);
+    }
+    .lb-switch button[aria-pressed="true"] { color: var(--cream); background-size: 100% 1px; }
+
+    .lb-headline--second { margin-bottom: clamp(28px, 3.4vw, 56px); padding-right: var(--section-pad); }
+
+    /* The one reveal: each photograph is uncovered once, as it scrolls in.
+       Only armed by script, so nothing is hidden without it. */
+    .lookbook.is-armed .lb-reveal {
       clip-path: inset(0 0 100% 0);
-      transition: clip-path 1.4s cubic-bezier(0.77, 0, 0.18, 1);
+      transition: clip-path 1.5s cubic-bezier(0.7, 0, 0.15, 1);
     }
-    .lookbook.is-armed .lb-frame::after { opacity: 0; }
-    .lookbook.is-armed figcaption { opacity: 0; transition: opacity 0.9s var(--ease) 0.7s; }
-    .lookbook.is-armed .lookbook__item.in .lb-frame { clip-path: inset(0 0 0 0); }
-    .lookbook.is-armed .lookbook__item.in .lb-frame::after { opacity: 1; transition-delay: 0.9s; }
-    .lookbook.is-armed .lookbook__item.in figcaption { opacity: 1; }
+    .lookbook.is-armed .lb-reveal.in { clip-path: inset(0 0 0 0); }
 
-    @media (max-width: 900px) {
-      .lookbook__head { grid-template-columns: 1fr; }
-      .lookbook__title, .lookbook__lede { grid-column: 1 / -1; }
-      .lookbook__lede { margin-top: 28px; }
-      .lookbook__grid { grid-template-columns: 1fr; row-gap: 56px; }
-      .lookbook__item { grid-column: 1 / -1; grid-row: auto; align-self: auto; }
-      .lb-1 { width: 88%; }
-      .lb-3 { width: 80%; margin-left: auto; }
-      .lb-5 .lb-frame { aspect-ratio: 4 / 3; }
-      .lb-frame::after { inset: 10px; }
+    /* A slow drift inside the two pendant frames, where there is room around the jewellery */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        .lb-drift {
+          animation: lb-drift linear both;
+          animation-timeline: view();
+        }
+        @keyframes lb-drift {
+          from { transform: scale(1.08) translateY(-3%); }
+          to   { transform: scale(1.08) translateY(3%); }
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lookbook *, .lookbook *::before { transition: none !important; animation: none !important; }
+    }
+
+    @media (max-width: 768px) {
+      .lb-spread--noticed, .lb-spread--personal { display: flex; flex-direction: column; }
+      .lb-side { padding: 28px var(--section-pad) 0; gap: 44px; }
+      .lb-figure--portrait .lb-caption { display: none; }
+      .lb-headline { font-size: clamp(2.4rem, 11vw, 3.4rem); }
+      .lb-copy { max-width: 30ch; }
+      /* Runs to the right edge, so the text column and the photo do not share one box */
+      .lb-figure--cufflinks { margin-right: calc(var(--section-pad) * -1); }
+      .lb-figure--cufflinks .lb-frame { aspect-ratio: 5 / 4; }
+      .lb-figure--cufflinks .lb-caption { padding-right: var(--section-pad); }
+      .lb-spread--personal { margin-top: 64px; align-items: stretch; }
+      .lb-personal { order: -1; }
+      .lb-headline--second { padding-left: var(--section-pad); }
+      .lb-figure--heart .lb-frame { aspect-ratio: 1; }
+      .lb-figure--heart img { object-position: 62% 50%; }
+      .lb-figure--heart .lb-caption { padding: 0 var(--section-pad); }
+      .lb-figure--pendant { width: 72%; margin: 36px 0 0 auto; padding-left: 0; }
     }
 
     /* ── BRAND STORY ── */
@@ -649,49 +688,64 @@
 
   <!-- LOOKBOOK -->
   <section class="lookbook" id="lookbook" aria-labelledby="lookbook-title">
-    <div class="lookbook__inner">
-      <div class="lookbook__head">
-        <h2 class="lookbook__title" id="lookbook-title">Your initial, worn close.</h2>
-        <p class="lookbook__lede">Initials, names and symbols, set in sparkling stones and made personal.</p>
-      </div>
-      <div class="lookbook__grid">
-        <figure class="lookbook__item lb-1">
-          <div class="lb-frame">
-            <img src="images/lookbook-cufflink-cuff.jpg" width="1066" height="1600" loading="lazy" decoding="async"
+    <div class="lb-spread lb-spread--noticed">
+      <figure class="lb-figure lb-figure--portrait">
+        <a class="lb-frame lb-reveal" href="/shop.html?cat=Cufflinks">
+          <img src="images/lookbook-cufflink-cuff.jpg" srcset="images/lookbook/cufflink-cuff-480.webp 480w, images/lookbook/cufflink-cuff-768.webp 768w, images/lookbook/cufflink-cuff-1066.webp 1066w"
+                 sizes="(max-width: 768px) 100vw, 44vw" width="1066" height="1600" loading="lazy" decoding="async"
                  alt="Man in a navy suit adjusting his shirt cuff, wearing a round gold cufflink set with sparkling stones">
-          </div>
-          <figcaption><span class="lb-name">Worn at the cuff</span><span class="lb-note">Noticed up close, remembered from across the room.</span></figcaption>
-        </figure>
-        <figure class="lookbook__item lb-2">
-          <div class="lb-frame">
-            <img src="images/lookbook-gold-initial-cufflinks.jpg" width="1536" height="1024" loading="lazy" decoding="async"
+        </a>
+      </figure>
+      <div class="lb-side">
+        <div>
+          <h2 class="lb-headline" id="lookbook-title">Made to be noticed.</h2>
+          <p class="lb-copy">Jewellery is more than an accessory. It’s an expression of who you are.</p>
+          <a class="lb-explore" href="/shop.html">Explore the collection</a>
+        </div>
+        <figure class="lb-figure lb-figure--cufflinks" id="lb-cufflinks">
+          <div class="lb-stack lb-reveal">
+            <a class="lb-frame is-on" href="/product.html?slug=sunburst-initial-cufflinks" data-name="Sunburst Initial Cufflinks">
+              <img src="images/lookbook-gold-initial-cufflinks.jpg" srcset="images/lookbook/gold-initial-cufflinks-480.webp 480w, images/lookbook/gold-initial-cufflinks-768.webp 768w, images/lookbook/gold-initial-cufflinks-1200.webp 1200w"
+                 sizes="(max-width: 768px) 93vw, 43vw" width="1536" height="1024" loading="lazy" decoding="async"
                  alt="A pair of round gold initial cufflinks, L and A, with the letters set with sparkling stones">
-          </div>
-          <figcaption><span class="lb-name">Gold initial cufflinks</span><span class="lb-note">Your letter, set in stones.</span></figcaption>
-        </figure>
-        <figure class="lookbook__item lb-3">
-          <div class="lb-frame">
-            <img src="images/lookbook-initial-pendant.jpg" width="1024" height="1536" loading="lazy" decoding="async"
-                 alt="Initial D pendant on a fine chain, set with sparkling stones, hanging in front of a glass bottle">
-          </div>
-          <figcaption><span class="lb-name">The initial pendant</span><span class="lb-note">A letter that stays close.</span></figcaption>
-        </figure>
-        <figure class="lookbook__item lb-4">
-          <div class="lb-frame">
-            <img src="images/lookbook-white-gold-initial-cufflinks.jpg" width="1536" height="1024" loading="lazy" decoding="async"
+            </a>
+            <a class="lb-frame" href="/product.html?slug=pave-initial-cufflinks" data-name="Pavé Initial Cufflinks">
+              <img src="images/lookbook-white-gold-initial-cufflinks.jpg" srcset="images/lookbook/white-gold-initial-cufflinks-480.webp 480w, images/lookbook/white-gold-initial-cufflinks-768.webp 768w, images/lookbook/white-gold-initial-cufflinks-1200.webp 1200w"
+                 sizes="(max-width: 768px) 93vw, 43vw" width="1536" height="1024" loading="lazy" decoding="async"
                  alt="A pair of round white gold tone initial cufflinks, S and T, surrounded by rings of sparkling stones">
+            </a>
           </div>
-          <figcaption><span class="lb-name">White gold initial cufflinks</span><span class="lb-note">Two letters, one signature.</span></figcaption>
-        </figure>
-        <figure class="lookbook__item lb-5">
-          <div class="lb-frame">
-            <img src="images/lookbook-heart-initial-pendant.jpg" width="1536" height="1024" loading="lazy" decoding="async"
-                 alt="Gold heart pendant with the initial F, set with sparkling stones, on a fine gold chain">
-          </div>
-          <figcaption><span class="lb-name">The heart initial</span><span class="lb-note">For the person who holds yours.</span></figcaption>
+          <figcaption class="lb-caption">
+            <a href="/product.html?slug=sunburst-initial-cufflinks" id="lb-cufflinks-name">Sunburst Initial Cufflinks</a>
+            <span class="lb-switch" role="group" aria-label="Cufflinks shown">
+              <button type="button" aria-pressed="true">Sunburst</button>
+              <button type="button" aria-pressed="false">Pavé</button>
+            </span>
+          </figcaption>
         </figure>
       </div>
-      <div class="lookbook__cta"><a href="/shop.html" class="btn btn-outline-gold">Shop the collection</a></div>
+    </div>
+
+    <div class="lb-spread lb-spread--personal">
+      <figure class="lb-figure lb-figure--pendant">
+        <div class="lb-frame lb-reveal">
+          <img class="lb-drift" src="images/lookbook-initial-pendant.jpg" srcset="images/lookbook/initial-pendant-480.webp 480w, images/lookbook/initial-pendant-768.webp 768w, images/lookbook/initial-pendant-1024.webp 1024w"
+                 sizes="(max-width: 768px) 72vw, 34vw" width="1024" height="1536" loading="lazy" decoding="async"
+                 alt="Initial D pendant on a fine chain, set with sparkling stones, hanging in front of a glass bottle">
+        </div>
+        <figcaption class="lb-caption">The initial pendant</figcaption>
+      </figure>
+      <div class="lb-personal">
+        <h3 class="lb-headline lb-headline--second">Luxury is personal.</h3>
+        <figure class="lb-figure lb-figure--heart">
+          <a class="lb-frame lb-reveal" href="/product.html?slug=richie-initial-heart-necklace">
+            <img class="lb-drift" src="images/lookbook-heart-initial-pendant.jpg" srcset="images/lookbook/heart-initial-pendant-480.webp 480w, images/lookbook/heart-initial-pendant-960.webp 960w, images/lookbook/heart-initial-pendant-1536.webp 1536w"
+                 sizes="(max-width: 768px) 150vw, 54vw" width="1536" height="1024" loading="lazy" decoding="async"
+                 alt="Gold heart pendant with the initial F, set with sparkling stones, on a fine gold chain">
+          </a>
+          <figcaption class="lb-caption"><a href="/product.html?slug=richie-initial-heart-necklace">Richie Initial Heart Necklace</a></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -782,10 +836,26 @@
     })();
   </script>
   <script>
-    /* Lookbook: each photo opens once, as it scrolls into view. Skipped for reduced motion. */
+    /* Lookbook: cufflink switch, then a one-time reveal (skipped for reduced motion) */
     (function () {
       var section = document.getElementById('lookbook');
-      if (!section || !('IntersectionObserver' in window) ||
+      if (!section) return;
+
+      var figure = document.getElementById('lb-cufflinks');
+      var frames = figure.querySelectorAll('.lb-frame');
+      var buttons = figure.querySelectorAll('.lb-switch button');
+      var name = document.getElementById('lb-cufflinks-name');
+      figure.classList.add('has-switch');
+      buttons.forEach(function (button, i) {
+        button.addEventListener('click', function () {
+          frames.forEach(function (f, j) { f.classList.toggle('is-on', i === j); });
+          buttons.forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
+          name.textContent = frames[i].dataset.name;
+          name.href = frames[i].getAttribute('href');
+        });
+      });
+
+      if (!('IntersectionObserver' in window) ||
           window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       section.classList.add('is-armed');
       var io = new IntersectionObserver(function (entries) {
@@ -793,7 +863,7 @@
           if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
         });
       }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
-      section.querySelectorAll('.lookbook__item').forEach(function (n) { io.observe(n); });
+      section.querySelectorAll('.lb-reveal').forEach(function (n) { io.observe(n); });
     })();
   </script>
   <script>

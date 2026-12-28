@@ -32,3 +32,9 @@ test('the homepage has no invented customer testimonials', () => {
   assert.ok(!/testimonial/i.test(html), 'testimonial markup or styles are back on the homepage');
   assert.ok(!/Adaeze O\.|Sandra M\.|Chiamaka B\./.test(html));
 });
+
+test('every responsive lookbook image exists', () => {
+  const files = images.flatMap((tag) => (/srcset="([^"]+)"/.exec(tag)?.[1] || '').split(',').map((s) => s.trim().split(' ')[0]));
+  assert.ok(files.length >= images.length && files.every(Boolean));
+  for (const file of files) assert.ok(fs.existsSync(path.join(ROOT, file)), `${file} is missing from the repo`);
+});
