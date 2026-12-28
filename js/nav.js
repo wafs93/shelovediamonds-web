@@ -50,10 +50,10 @@ function injectNav(activePage = '') {
     nav.className = 'nav';
     nav.id = 'main-nav';
     nav.innerHTML = `
-      <a href="/index.html" class="nav__logo">
-        <img src="/images/Shelove_Diamond.png" alt="SheLoveDiamonds"
-             onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-        <span class="nav__logo-text" style="display:none">SheLoveDiamonds</span>
+      <a href="/index.html" class="nav__logo" aria-label="SheLoveDiamonds home">
+        <img src="/images/logo-emblem-128.webp" alt="" width="143" height="128"
+             onerror="this.style.display='none'">
+        <span class="nav__logo-text">SheLoveDiamonds</span>
       </a>
 
       <ul class="nav__links">
@@ -61,7 +61,7 @@ function injectNav(activePage = '') {
       </ul>
 
       <div class="nav__actions">
-        <a href="/cart.html" class="nav__cart" id="nav-cart">
+        <a href="/cart.html" class="nav__cart" id="nav-cart" aria-label="Bag">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
                stroke="currentColor" stroke-width="1.5">
             <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
@@ -123,7 +123,7 @@ function injectFooter() {
     footer.innerHTML = `
       <div class="footer__grid">
         <div class="footer__brand">
-          <img src="/images/Shelove_Diamond.png" alt="SheLoveDiamonds"
+          <img src="/images/logo-emblem-480.webp" alt="" width="537" height="480" loading="lazy"
                class="footer__brand-logo"
                onerror="this.style.display='none'">
           <div class="footer__brand-name">SheLoveDiamonds</div>

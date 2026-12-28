@@ -125,15 +125,37 @@ h1, h2, h3, h4 {
 }
 
 .nav__logo img {
-  height: 42px;
+  height: 56px;
   width: auto;
 }
 
 .nav__logo-text {
   font-family: var(--font-serif);
-  font-size: 1.1rem;
+  font-size: 1.3rem;
+  line-height: 1;
   color: var(--charcoal);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+/* Tablets: the full menu needs the room, so the emblem stands alone */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .nav__logo-text { display: none; }
+}
+@media (max-width: 768px) {
+  .nav__logo { gap: 8px; }
+  .nav__logo img { height: 46px; }
+  .nav__logo-text { font-size: 1.15rem; }
+}
+/* Phones: the bag icon and its count are enough, so the name has room */
+@media (max-width: 480px) { #cart-label { display: none; } }
+@media (max-width: 380px) {
+  .nav__logo img { height: 42px; }
+  .nav__logo-text { font-size: 1rem; }
+}
+@media (max-width: 340px) {
+  .nav__logo { gap: 6px; }
+  .nav__logo img { height: 36px; }
+  .nav__logo-text { font-size: 0.875rem; }
 }
 
 .nav__links {
@@ -309,15 +331,14 @@ h1, h2, h3, h4 {
 }
 
 .footer__brand-logo {
-  height: 48px;
+  height: 104px;
   width: auto;
-  margin-bottom: 20px;
-  filter: brightness(0) invert(1) opacity(0.8);
+  margin-bottom: 18px;
 }
 
 .footer__brand-name {
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   color: var(--cream);
   margin-bottom: 16px;
 }
