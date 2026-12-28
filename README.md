@@ -83,6 +83,8 @@ After each paid Checkout, Stripe calls `/api/stripe-webhook`, which emails the o
 - `api/admin.js` refuses every action without a valid session. Orders and customers are read live from Stripe; nothing is copied.
 - Order statuses, tracking, notes and website enquiries are private Sanity records (`admin.*` ids, `api/_lib/admin-store.js`). The dot in the id keeps them out of the public API.
 - `SANITY_API_TOKEN` must have **Editor** access. With a read-only token, orders still show but nothing can be saved.
+- Look: `css/tokens.css` holds the colours and fonts shared by `/admin` and `/dashboard`; `css/admin.css` and `css/marketing.css` use them. Fonts are in `fonts/` (Figtree and Playfair Display, SIL Open Font Licence). Icons are Lucide (ISC), inlined in `admin.html`.
+- The name in the greeting and the menu width are remembered on the device only.
 - Customers are emailed about a status only when "Email the customer" is ticked.
 - Not built yet: product editing (use Sanity Studio), marketing emails, staff logins, low stock alerts.
 - Vercel Hobby allows 12 functions in `api/`; there are 11.

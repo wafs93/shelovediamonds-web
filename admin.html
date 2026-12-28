@@ -2,53 +2,106 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1B1816" />
   <title>SheLoveDiamonds Dashboard</title>
   <link rel="icon" href="/images/logo-emblem-128.webp" type="image/webp" />
-  <link rel="stylesheet" href="/css/admin.css?v=1" />
+  <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/tokens.css?v=1" />
+  <link rel="stylesheet" href="/css/admin.css?v=2" />
 </head>
 <body>
+  <!-- Icons: Lucide (ISC licence) -->
+  <svg hidden>
+    <symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+    <symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0" /> <path d="M3.103 6.034h17.794" /> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M10.5 3 8 9l4 13 4-13-2.5-6" /> <path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /> <path d="M2 9h20" /></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" /></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+    <symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-pound-sterling" viewBox="0 0 24 24"><path d="M17 18a2 2 0 0 1-2 2H5a3 3 0 0 0 3-3V8a4 4 0 0 1 8 0" /> <path d="M6 12h7" /></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></symbol>
+    <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+  </svg>
+
   <main class="login" id="login" hidden>
     <form class="login__box" id="login-form">
-      <img src="/images/logo-emblem-480.webp" alt="" width="134" height="120" />
+      <img src="/images/logo-emblem-480.webp" alt="" width="107" height="96" />
       <h1 class="brand"><span>SheLove</span>Diamonds</h1>
-      <p>Business dashboard</p>
-      <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password" required />
+      <p class="muted">Sign in to your business dashboard</p>
+      <label class="field" for="password">Password<input id="password" type="password" autocomplete="current-password" required /></label>
       <button class="btn btn--dark" type="submit">Sign in</button>
       <p class="error" id="login-error" role="alert"></p>
     </form>
   </main>
 
   <div class="app" id="app" hidden>
-    <header class="top">
-      <button class="top__menu" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
-      <span class="brand"><span>SheLove</span>Diamonds</span>
-    </header>
     <nav class="side" id="side" aria-label="Dashboard">
-      <a class="side__logo" href="#overview"><img src="/images/logo-emblem-480.webp" alt="" width="80" height="72" /><span class="brand"><span>SheLove</span>Diamonds</span></a>
-      <a class="side__link" href="#overview">Overview</a>
-      <a class="side__link" href="#orders">Orders <b id="badge-orders" hidden></b></a>
-      <a class="side__link" href="#customers">Customers</a>
-      <a class="side__link" href="#products">Products</a>
-      <a class="side__link" href="#enquiries">Enquiries <b id="badge-enquiries" hidden></b></a>
-      <div class="side__foot">
-        <a href="/dashboard" target="_blank" rel="noopener">Marketing tools</a>
-        <a href="/" target="_blank" rel="noopener">View website</a>
-        <button id="logout" type="button">Sign out</button>
+      <div class="side__top">
+        <a class="side__logo" href="#overview" title="Overview"><img src="/images/logo-emblem-128.webp" alt="" width="45" height="40" /><span class="brand"><span>SheLove</span>Diamonds</span></a>
+        <button class="side__close" id="side-close" type="button" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
+      <p class="side__group">Business</p>
+      <a class="nav" href="#overview" title="Overview"><svg class="ic" aria-hidden="true"><use href="#i-layout-dashboard"/></svg><span>Overview</span></a>
+      <a class="nav" href="#orders" title="Orders"><svg class="ic" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span>Orders</span><b class="count" data-count="orders" hidden></b></a>
+      <a class="nav" href="#customers" title="Customers"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Customers</span></a>
+      <a class="nav" href="#products" title="Products"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg><span>Products</span></a>
+      <a class="nav" href="#enquiries" title="Enquiries"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>Enquiries</span><b class="count" data-count="enquiries" hidden></b></a>
+      <p class="side__group">Marketing</p>
+      <a class="nav" href="/dashboard" target="_blank" rel="noopener" title="Marketing tools"><svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg><span>Marketing tools</span></a>
+      <p class="side__group">System</p>
+      <a class="nav" href="#settings" title="Settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a>
+      <a class="nav" href="/" target="_blank" rel="noopener" title="View website"><svg class="ic" aria-hidden="true"><use href="#i-external-link"/></svg><span>View website</span></a>
+      <button class="nav" type="button" data-signout title="Sign out"><svg class="ic" aria-hidden="true"><use href="#i-log-out"/></svg><span>Sign out</span></button>
     </nav>
     <div class="shade" id="shade" hidden></div>
-    <main class="main" id="main" tabindex="-1"></main>
+    <div class="page">
+      <header class="top">
+        <button class="icon-btn" id="menu-btn" type="button" aria-label="Menu" aria-controls="side" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-panel-left"/></svg></button>
+        <a class="top__brand brand" href="#overview"><span>SheLove</span>Diamonds</a>
+        <form class="top__search" id="search" role="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input type="search" aria-label="Search orders" placeholder="Search orders by name, email or piece" /></form>
+        <button class="icon-btn" id="bell" type="button" popovertarget="alerts" aria-label="Notifications"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><i id="bell-dot" hidden></i></button>
+        <a class="avatar" id="avatar" href="#settings" aria-label="Settings"></a>
+      </header>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+    <nav class="tabs" aria-label="Main pages">
+      <a class="tab" href="#overview" title="Overview"><svg class="ic" aria-hidden="true"><use href="#i-layout-dashboard"/></svg><span>Overview</span></a>
+      <a class="tab" href="#orders" title="Orders"><svg class="ic" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span>Orders</span><b class="count" data-count="orders" hidden></b></a>
+      <a class="tab" href="#customers" title="Customers"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Customers</span></a>
+      <a class="tab" href="#products" title="Products"><svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg><span>Products</span></a>
+      <a class="tab" href="#enquiries" title="Enquiries"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>Enquiries</span><b class="count" data-count="enquiries" hidden></b></a>
+    </nav>
+    <div class="alerts" id="alerts" popover></div>
   </div>
 
   <dialog class="panel" id="panel" aria-labelledby="panel-title"></dialog>
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-text">
+    <p id="confirm-text"></p>
+    <div class="row"><button class="btn" type="button" value="no">Go back</button><button class="btn btn--dark" type="button" value="yes"></button></div>
+  </dialog>
   <div class="toast" id="toast" role="status" popover="manual"></div>
 
   <script src="/js/products.js?v=20270110"></script>
   <script src="/js/sanity-config.js"></script>
   <script src="/js/sanity-client.js?v=20270109"></script>
-  <script src="/js/admin.js?v=1"></script>
+  <script src="/js/admin.js?v=2"></script>
 </body>
 </html>

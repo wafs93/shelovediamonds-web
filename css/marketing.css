@@ -1,0 +1,32 @@
+/* SHELOVEDIAMONDS — MARKETING TOOLS (/dashboard): the look of /admin over the page's own styles */
+:root { --black: #F8F6F1; --surface: #FFFFFF; --surface2: #FBFAF7; --border: #E8E3DB; --border-bright: #A88B55; --text: #1C1C1C; --text-dim: #625E58; --gold: #7A6134; --gold-bright: #3A332E; }
+body, body button, body input, body select, body textarea { font-family: var(--sans) !important; letter-spacing: 0 !important; }
+body { font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid #A88B55; outline-offset: 2px; }
+.login-screen { background: var(--night); } .login-box { border: 0; border-radius: 16px; padding: 36px 32px; } .login-logo { font: 500 1.625rem var(--serif); color: var(--ink); }
+.login-sub, .login-label, .dash-header__label, .sidebar-label, .ai-output__label, .cal-day-header { font-size: .9375rem; letter-spacing: 0; text-transform: none; } .login-sub { margin-bottom: 24px; }
+.login-error { font-size: .9375rem; color: var(--red); }
+.login-btn, .gen-btn, .chat-send { min-height: 44px; padding: 0 20px; justify-content: center; background: var(--night); color: #fff; border-radius: 8px; font-size: .9375rem; font-weight: 500; text-transform: none; }
+.login-btn:hover, .gen-btn:hover, .chat-send:hover { background: #3A332E; }
+.dash-header { height: 64px; gap: 16px; } .dash-header__brand { font: 500 1.125rem var(--serif); color: var(--ink); } .dash-header__label { font-size: .875rem; }
+.dash-header__brand span { color: var(--rose); } .dash-back { margin-left: auto; white-space: nowrap; font-weight: 500; color: var(--gold-ink); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.dash-logout, .copy-btn, .option-btn { min-height: 42px; padding: 0 16px; border: 1px solid #CFC7BB; border-radius: 8px; background: #fff; color: var(--ink); font-size: .9375rem; font-weight: 500; text-transform: none; }
+.dash-logout:hover, .copy-btn:hover, .option-btn:hover { background: var(--gold-soft); border-color: #A88B55; color: var(--ink); } .option-btn.active { background: var(--night); border-color: var(--night); color: #fff; }
+.dash-body { grid-template-columns: 236px minmax(0, 1fr); } .dash-sidebar { background: var(--night); border: 0; padding: 16px 12px; } .sidebar-label { color: #9E958A; padding: 0 12px; font-size: .8125rem; }
+.sidebar-btn { min-height: 42px; padding: 0 12px; margin-bottom: 2px; border: 0; border-radius: 8px; color: var(--night-text); font-size: .9375rem; font-weight: 500; } .sidebar-btn svg { width: 20px; height: 20px; }
+.sidebar-btn:hover { background: var(--night-2); color: #fff; } .sidebar-btn.active { background: var(--gold-soft); color: var(--ink); }
+.dash-main { padding: 28px clamp(16px, 2.6vw, 36px) 56px; } .tab-panel { max-width: 860px; } .panel-header { margin-bottom: 22px; } .panel-title { font: 500 1.75rem/1.2 var(--serif); } .panel-sub { font-size: .9375rem; }
+.tab-panel h3 { font: 600 1.0625rem var(--sans) !important; color: var(--ink) !important; }
+.tab-panel label { font-size: .9375rem !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 500; color: var(--ink) !important; } #autopost-save-status { font-size: .9375rem !important; }
+.login-input, .ai-input, .ai-select, .ai-textarea, .chat-input { min-height: 44px; padding: 10px 12px; background: #fff; border: 1px solid var(--control); border-radius: 8px; font-size: 1rem; }
+.login-input:focus, .ai-input:focus, .ai-select:focus, .ai-textarea:focus, .chat-input:focus { border-color: var(--gold-ink); box-shadow: 0 0 0 3px rgba(168,139,85,.28); }
+.ai-output, .chat-messages { border-radius: 12px; padding: 20px; } .ai-output__label { font-weight: 600; color: var(--ink); } .ai-output__text, .chat-msg__bubble { font-size: .9375rem; line-height: 1.65; }
+.chat-msg__bubble { border-radius: 12px; } .chat-msg.user .chat-msg__bubble { background: var(--gold-soft); border-color: #E2D4B5; } .chat-msg__avatar { font-size: .8125rem; } .chat-input-row { gap: 10px; } .chat-input { border-right: 1px solid var(--control); min-width: 0; } .loading { font-size: .9375rem; }
+.cal-day, .cal-post { font-size: .8125rem; }
+@media (max-width: 768px) {
+  .dash-header { padding: 0 12px; gap: 10px; } .dash-back span { display: none; } .dash-logout { padding: 0 12px; } .dash-header__label { display: none; } .dash-body { display: block; }
+  /* The tools used to disappear on phones */
+  .dash-sidebar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; position: sticky; top: 0; z-index: 3; } .sidebar-label { display: none; } .sidebar-btn { width: auto; flex: none; white-space: nowrap; min-height: 44px; margin: 0; }
+  .dash-main { padding: 18px 16px 48px; } .panel-title { font-size: 1.4375rem; } .chat-msg__bubble { max-width: 84%; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

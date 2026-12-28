@@ -1,0 +1,12 @@
+/* SHELOVEDIAMONDS — shared look of /admin and /dashboard */
+@font-face { font-family: Figtree; src: url('/fonts/figtree.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'Playfair Admin'; src: url('/fonts/playfair-display.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+:root {
+  --bg: #F8F6F1; --card: #FFFFFF; --soft: #FBFAF7; --ink: #1C1C1C; --ink-2: #625E58; --line: #E8E3DB; --control: #8F877B;
+  --gold: #A88B55; --gold-ink: #7A6134; --gold-soft: #F5EEDD; --rose: #A93F5C; --rose-light: #D9748F;
+  --night: #1B1816; --night-2: #2B2623; --night-text: #C9C1B7;
+  --blue: #1F4E79; --blue-soft: #E8F0F8; --amber: #744700; --amber-soft: #FBF0DA; --purple: #5B3A8C; --purple-soft: #F0EAF8;
+  --green: #20603D; --green-soft: #E5F3EA; --red: #98282B; --red-soft: #FBE9E8; --grey-soft: #EFECE6;
+  --radius: 12px; --radius-s: 8px; --shadow: 0 1px 2px rgba(28,24,22,.05); --lift: 0 6px 20px rgba(28,24,22,.09);
+  --sans: Figtree, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; --serif: 'Playfair Admin', Georgia, serif;
+}
