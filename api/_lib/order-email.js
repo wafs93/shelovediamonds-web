@@ -260,4 +260,4 @@ function buildOrderEmail(session) {
   };
 }
 
-module.exports = { buildOrderEmail, orderSummary, parseOptions, money, escapeHtml };
+module.exports = { buildOrderEmail, orderSummary, parseOptions, money, escapeHtml, shippingDetails, addressLines };

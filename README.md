@@ -77,6 +77,16 @@ After each paid Checkout, Stripe calls `/api/stripe-webhook`, which emails the o
 - If the email cannot be sent, the endpoint answers 500 and Stripe retries later.
 - Setup: in the Stripe Dashboard (Developers → Webhooks) add the endpoint above for `checkout.session.completed`, copy its signing secret into `STRIPE_WEBHOOK_SECRET`, and set the Zoho variables. Then use **Send test webhook**, or `stripe trigger checkout.session.completed` with the Stripe CLI, and check the email arrives.
 
+## Business dashboard (/admin)
+
+- Sign in with `DASHBOARD_PASSWORD` (same as `/dashboard`). A session lasts 12 hours. To change the password, change the variable in Vercel and redeploy. To sign everyone out, change `DASHBOARD_SECRET`.
+- `api/admin.js` refuses every action without a valid session. Orders and customers are read live from Stripe; nothing is copied.
+- Order statuses, tracking, notes and website enquiries are private Sanity records (`admin.*` ids, `api/_lib/admin-store.js`). The dot in the id keeps them out of the public API.
+- `SANITY_API_TOKEN` must have **Editor** access. With a read-only token, orders still show but nothing can be saved.
+- Customers are emailed about a status only when "Email the customer" is ticked.
+- Not built yet: product editing (use Sanity Studio), marketing emails, staff logins, low stock alerts.
+- Vercel Hobby allows 12 functions in `api/`; there are 11.
+
 ## Bulk orders
 
 `/bulk-orders` lets a customer list pieces and quantities and ask for a quote. `/api/bulk-enquiry` emails it to `ORDER_NOTIFY_EMAIL` with the same Zoho variables as the order emails; replying goes to the customer. No bulk prices are shown, because each order is quoted by hand. **Send on WhatsApp** sends the same request as a message instead.

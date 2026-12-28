@@ -50,7 +50,9 @@ function buildEmail(v) {
   };
 }
 
-module.exports = (req, res) => handleEnquiry(req, res, { label: 'contact', validate, buildEmail });
+const record = (v) => ({ kind: 'Contact form', type: v.type, name: v.name, email: v.email, message: v.message });
+
+module.exports = (req, res) => handleEnquiry(req, res, { label: 'contact', validate, buildEmail, record });
 
 module.exports._setMailer = setMailer;
 module.exports._resetLimits = resetLimits;

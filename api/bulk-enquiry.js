@@ -4,7 +4,7 @@
           pieces: [{ name, tone?, quantity }] }
      -> emails the request to ORDER_NOTIFY_EMAIL through Zoho SMTP.
    No price is given or taken here: every bulk order is quoted by hand.
-   Nothing is stored, and logs never include customer data.
+   A private copy is kept for /admin. Logs never include customer data.
    ============================================ */
 
 const { escapeHtml } = require('./_lib/order-email');
@@ -82,7 +82,21 @@ function buildEmail(v) {
   };
 }
 
-module.exports = (req, res) => handleEnquiry(req, res, { label: 'bulk-enquiry', validate, buildEmail });
+const record = (v) => ({
+  kind: 'Bulk order',
+  type: 'Bulk order',
+  name: v.business ? `${v.name} (${v.business})` : v.name,
+  email: v.email,
+  phone: v.phone,
+  message: [
+    ...v.pieces.map((p) => `${p.quantity} x ${p.name}${p.tone ? ` (${p.tone})` : ''}`),
+    `Delivery country: ${v.country}`,
+    ...(v.neededBy ? [`Needed by: ${v.neededBy}`] : []),
+    ...(v.notes ? ['', v.notes] : []),
+  ].join('\n'),
+});
+
+module.exports = (req, res) => handleEnquiry(req, res, { label: 'bulk-enquiry', validate, buildEmail, record });
 
 module.exports._setMailer = setMailer;
 module.exports._resetLimits = resetLimits;

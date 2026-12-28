@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html'));
+const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'admin.html');
 
 test('every page loads products.js, nav.js and cart.js with one shared cache version', () => {
   const versions = new Set();
@@ -17,5 +17,7 @@ test('every page loads products.js, nav.js and cart.js with one shared cache ver
       versions.add(tags[0][2]);
     }
   }
+  // The business dashboard has no shop header or bag, only the product rules
+  versions.add(fs.readFileSync(path.join(root, 'admin.html'), 'utf8').match(/\/js\/products\.js\?v=(\d+)/)[1]);
   assert.deepEqual([...versions], ['20270110'], 'one version across all pages, newer than the old files');
 });

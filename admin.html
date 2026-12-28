@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>SheLoveDiamonds Dashboard</title>
+  <link rel="icon" href="/images/logo-emblem-128.webp" type="image/webp" />
+  <link rel="stylesheet" href="/css/admin.css?v=1" />
+</head>
+<body>
+  <main class="login" id="login" hidden>
+    <form class="login__box" id="login-form">
+      <img src="/images/logo-emblem-480.webp" alt="" width="134" height="120" />
+      <h1 class="brand"><span>SheLove</span>Diamonds</h1>
+      <p>Business dashboard</p>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button class="btn btn--dark" type="submit">Sign in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </main>
+
+  <div class="app" id="app" hidden>
+    <header class="top">
+      <button class="top__menu" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="side"><span></span><span></span><span></span></button>
+      <span class="brand"><span>SheLove</span>Diamonds</span>
+    </header>
+    <nav class="side" id="side" aria-label="Dashboard">
+      <a class="side__logo" href="#overview"><img src="/images/logo-emblem-480.webp" alt="" width="80" height="72" /><span class="brand"><span>SheLove</span>Diamonds</span></a>
+      <a class="side__link" href="#overview">Overview</a>
+      <a class="side__link" href="#orders">Orders <b id="badge-orders" hidden></b></a>
+      <a class="side__link" href="#customers">Customers</a>
+      <a class="side__link" href="#products">Products</a>
+      <a class="side__link" href="#enquiries">Enquiries <b id="badge-enquiries" hidden></b></a>
+      <div class="side__foot">
+        <a href="/dashboard" target="_blank" rel="noopener">Marketing tools</a>
+        <a href="/" target="_blank" rel="noopener">View website</a>
+        <button id="logout" type="button">Sign out</button>
+      </div>
+    </nav>
+    <div class="shade" id="shade" hidden></div>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+
+  <dialog class="panel" id="panel" aria-labelledby="panel-title"></dialog>
+  <div class="toast" id="toast" role="status" popover="manual"></div>
+
+  <script src="/js/products.js?v=20270110"></script>
+  <script src="/js/sanity-config.js"></script>
+  <script src="/js/sanity-client.js?v=20270109"></script>
+  <script src="/js/admin.js?v=1"></script>
+</body>
+</html>

@@ -2,10 +2,12 @@
    SHELOVEDIAMONDS — WEBSITE FORM EMAILS
    Shared by /api/bulk-enquiry and /api/contact: checks a form, then emails
    it to ORDER_NOTIFY_EMAIL through Zoho SMTP. Replies go to the customer.
-   Nothing is stored, and logs never include customer data.
+   A copy is kept as a private record for /admin. If that copy cannot be saved
+   the email still counts as sent. Logs never include customer data.
    ============================================ */
 
 const nodemailer = require('nodemailer');
+const { saveEnquiry } = require('./admin-store');
 
 const REQUIRED_ENV = ['ZOHO_SMTP_USER', 'ZOHO_SMTP_PASS', 'ORDER_NOTIFY_EMAIL'];
 
@@ -70,8 +72,9 @@ function parseBody(req) {
 }
 
 /* validate(input) -> { value } or { error }; value.email is the customer's.
-   buildEmail(value) -> { subject, text, html } */
-async function handleEnquiry(req, res, { label, validate, buildEmail }) {
+   buildEmail(value) -> { subject, text, html }
+   record(value) -> what /admin shows for it */
+async function handleEnquiry(req, res, { label, validate, buildEmail, record }) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -122,6 +125,11 @@ async function handleEnquiry(req, res, { label, validate, buildEmail }) {
     res.status(502).json({ error: failed });
     return;
   }
+  try {
+    await saveEnquiry(record(checked.value));
+  } catch (err) {
+    console.error(`${label}: copy for /admin not saved`, (err && err.status) || '');
+  }
   res.status(200).json({ ok: true });
 }
 
@@ -129,6 +137,7 @@ module.exports = {
   oneLine,
   multiLine,
   isEmail,
+  getMailer,
   handleEnquiry,
   setMailer: (transport) => { mailer = transport; },
   resetLimits: () => recent.clear(),

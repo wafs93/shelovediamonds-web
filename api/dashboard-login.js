@@ -8,6 +8,19 @@
 
 const { dashboardSecret, dashboardPassword, safeEqual, createToken } = require('./_lib/dashboard-auth');
 
+// Slows down password guessing. Serverless instances do not share memory, so
+// this is a brake, not a wall: the password itself must still be strong.
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_FAILURES = 8;
+const failures = new Map();
+
+function recentFailures(ip, now = Date.now()) {
+  const list = (failures.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (list.length) failures.set(ip, list);
+  else failures.delete(ip);
+  return list;
+}
+
 function readPassword(body) {
   if (typeof body === 'string') {
     try {
@@ -34,8 +47,16 @@ module.exports = async (req, res) => {
     return;
   }
 
+  const ip = String((req.headers && req.headers['x-forwarded-for']) || 'unknown').split(',')[0].trim();
+  const failed = recentFailures(ip);
+  if (failed.length >= MAX_FAILURES) {
+    res.status(429).json({ error: 'Too many wrong passwords. Please wait 15 minutes and try again.' });
+    return;
+  }
+
   const submitted = readPassword(req.body);
   if (submitted === null || !safeEqual(submitted, password)) {
+    failures.set(ip, [...failed, Date.now()]);
     res.status(401).json({ error: 'Incorrect password' });
     return;
   }
@@ -43,3 +64,5 @@ module.exports = async (req, res) => {
   const { token, expiresAt } = createToken(secret);
   res.status(200).json({ token, expiresAt });
 };
+
+module.exports._resetFailures = () => failures.clear();
