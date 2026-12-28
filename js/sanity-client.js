@@ -43,6 +43,16 @@ const SITE_PHOTOS = {
     '/images/products/abayo-infinity-link-chain-white-gold.jpg',
     '/images/products/abayo-infinity-link-chain-rose-gold.jpg',
   ],
+  'powercouple-collection-quatre': [
+    '/images/products/powercouple-collection-quatre-yellow-gold.jpg',
+    '/images/products/powercouple-collection-quatre-white-gold.jpg',
+    '/images/products/powercouple-collection-quatre-rose-gold.jpg',
+  ],
+  'geometric-infinity-bangle': [
+    '/images/products/geometric-infinity-bangle-yellow-gold.jpg',
+    '/images/products/geometric-infinity-bangle-white-gold.jpg',
+    '/images/products/geometric-infinity-bangle-rose-gold.jpg',
+  ],
   'magnetic-back-earrings': [
     '/images/products/magnetic-back-earrings-yellow-gold.jpg',
     '/images/products/magnetic-back-earrings-white-gold.jpg',
