@@ -17,17 +17,19 @@
   <meta property="og:image:height" content="832" />
   <meta property="og:image:alt" content="White gold Abayo Infinity Rainbow bangle with a multicolour Moissanite infinity symbol" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="./css/style.css?v=20260929" />
+  <link rel="stylesheet" href="./css/style.css?v=20261231" />
   <style>
     body { min-height: 100vh; }
-    .story-shell { padding: 120px var(--section-pad) 100px; background: var(--cream); }
+    .story-shell { padding: 0 var(--section-pad) 100px; background: var(--cream); }
     .story-hero {
-      padding: 64px 0 48px;
+      padding: 0 0 24px;
       display: grid;
-      gap: 18px;
-      max-width: 780px;
+      grid-template-columns: minmax(0, 1fr) 36vw;
+      grid-template-rows: 1fr auto auto 1fr;
+      gap: 18px 6vw;
     }
     .story-hero__eyebrow {
+      align-self: end;
       font-family: var(--font-sans); font-weight: 400; line-height: 1.6;
       font-size: 0.62rem;
       letter-spacing: 0.35em;
@@ -42,7 +44,17 @@
       line-height: 1.1;
     }
     .story-hero__title em { color: var(--gold); font-style: italic; }
+    .story-hero .btn { align-self: start; margin-top: 8px; }
     .story-hero__text { max-width: 680px; color: var(--text-mid); font-size: 1rem; }
+    /* Photo column runs off the right edge of the page */
+    .story-photo {
+      grid-column: 2; grid-row: 1 / span 4;
+      margin-right: calc(var(--section-pad) * -1);
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: #1D1916 var(--lb-preview, none) center / cover no-repeat;
+    }
+    .story-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
     .story-grid {
       display: grid;
       grid-template-columns: 1.2fr 0.8fr;
@@ -64,7 +76,7 @@
     .story-products { padding-top: 10px; }
     .products-grid { display: grid; gap: 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     @media (max-width: 1024px) { .story-grid { grid-template-columns: 1fr; } .products-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 768px) { .story-shell { padding: 110px var(--section-pad) 80px; } .products-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .story-hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .story-photo { grid-column: 1; grid-row: auto; margin-top: 24px; } .story-shell { padding: 90px var(--section-pad) 80px; } .products-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -79,6 +91,11 @@
         Every bracelet is designed to feel like a reward, a ritual, and a reminder that her value is already known.
       </p>
       <a href="/shop.html" class="btn btn-dark" style="width:fit-content">Shop the Collection</a>
+      <div class="story-photo" style="--lb-preview:url(data:image/webp;base64,UklGRkwBAABXRUJQVlA4IEABAADwBwCdASoYACQAPt1kqU+opaOiKqgBEBuJYgCdM093CSr5/8R43QBKolo2Z4IEZFN7lx1lX/a7YyvYp22U3Oc+7fW6BgC6+oAA/qSQIiI9gwntrL1wZedMRgR1/wa5S9Y8KEWJPBgann9GXxed/T8cEzf9tFz0kTYYWy2u3e3BRaGIauD8zHPohoETzlTb7iBiAYzn9GlU9J3WcEjIZ9tEYJTmUViH5MlqJ8pAI0M25TvHz7df3rIVui10adYbPsMWL8eQ/u8kYouMcosKJ/GAAZMbpvQoxOmOJS2w7rPXCQJBgobTHjADkEbQWHNdDfuVvJQ5ws/x6hy8qeC03gI6lCgdGDo7HOwpr22bGlBvvmxyjunT+9H4GcBPxp/OTJ4fodtf3+r+wDE7CSTXHUcemGylsFGpcWe+gkJtaC7gAA==)">
+        <img src="images/lookbook-initial-pendant.jpg" srcset="images/lookbook/initial-pendant-480.webp 480w, images/lookbook/initial-pendant-768.webp 768w, images/lookbook/initial-pendant-1024.webp 1024w"
+             sizes="(max-width: 768px) 93vw, 36vw" width="1024" height="1536" fetchpriority="high" decoding="async"
+             alt="Initial D pendant on a fine chain, set with sparkling stones, hanging in front of a glass bottle">
+      </div>
     </section>
 
     <section class="story-grid">

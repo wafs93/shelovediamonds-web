@@ -707,3 +707,28 @@ h1, h2, h3, h4 {
   .grid-4 { grid-template-columns: 1fr; }
   .footer__grid { grid-template-columns: 1fr; }
 }
+
+/* ── CAMPAIGN PHOTO IN A PAGE HEADER ──
+   Add .has-photo to the header and a .hero-photo inside it. The photo fills the
+   right side edge to edge; on phones it sits under the text. */
+.has-photo {
+  position: relative;
+  min-height: clamp(420px, 38vw, 620px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.has-photo > :not(.hero-photo) { max-width: 38vw; }
+.hero-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50vw;
+  overflow: hidden;
+  background: #1D1916 var(--lb-preview, none) center / cover no-repeat;
+}
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 768px) {
+  .has-photo { display: block; min-height: 0; padding-bottom: 0 !important; }
+  .has-photo > :not(.hero-photo) { max-width: none; }
+  .hero-photo { position: relative; inset: auto; display: block; width: 100vw; margin: 36px calc(var(--section-pad) * -1) 0; aspect-ratio: 3 / 2; }
+}

@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="832" />
   <meta property="og:image:alt" content="White gold Abayo Infinity Rainbow bangle with a multicolour Moissanite infinity symbol" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="./css/style.css?v=20260929" />
+  <link rel="stylesheet" href="./css/style.css?v=20261231" />
   <style>
     /* ── HERO ── */
     .hero {
@@ -212,8 +212,8 @@
     }
 
     /* ── LOOKBOOK ──
-       Two editorial spreads. The first bleeds off the left edge, the second off
-       the right, so the section reads as one diagonal from the man to the heart. */
+       One editorial spread that bleeds off the left edge. The other campaign photos
+       are spread around the site: see .lb-personal below and .hero-photo in style.css. */
     .lookbook {
       --lb-gap: clamp(32px, 6vw, 112px);
       background: #12100E;
@@ -226,11 +226,18 @@
       column-gap: var(--lb-gap);
     }
     .lb-spread--noticed { grid-template-columns: 44vw minmax(0, 1fr); }
-    .lb-spread--personal {
-      grid-template-columns: minmax(0, 1fr) 54vw;
-      margin-top: clamp(72px, 8vw, 136px);
-      align-items: end;
+    /* The heart necklace, on its own further down the page */
+    .lb-personal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 58vw;
+      align-items: center;
+      background: var(--white);
     }
+    .lb-personal__text { padding: 48px clamp(28px, 4vw, 72px) 48px var(--section-pad); }
+    .lb-personal .lb-frame { aspect-ratio: 3 / 2; }
+    .lb-personal .lb-headline { color: var(--charcoal); font-size: clamp(2.4rem, 4.2vw, 4.4rem); }
+    .lb-personal .lb-copy { color: var(--text-mid); text-wrap: balance; }
+    .lb-personal .lb-explore { color: var(--gold-dim); }
 
     .lb-side {
       display: flex;
@@ -293,17 +300,13 @@
     @media (hover: hover) {
       a.lb-frame:hover img { scale: 1.035; }
     }
-    .lookbook a:focus-visible, .lookbook button:focus-visible {
+    .lookbook a:focus-visible, .lb-personal a:focus-visible {
       outline: 2px solid var(--gold-bright);
       outline-offset: 4px;
     }
 
     .lb-figure--portrait .lb-frame { aspect-ratio: 2 / 3; }
     .lb-figure--cufflinks .lb-frame { aspect-ratio: 3 / 2; }
-    .lb-figure--pendant .lb-frame { aspect-ratio: 4 / 5; }
-    .lb-figure--pendant img { object-position: 50% 60%; }
-    .lb-figure--heart .lb-frame { aspect-ratio: 3 / 2; }
-    .lb-figure--pendant { padding-left: var(--section-pad); }
 
     .lb-caption {
       display: flex;
@@ -319,39 +322,16 @@
     }
     .lb-caption a { padding: 10px 0; transition: color 0.3s; }
     .lb-caption a:hover { color: var(--gold-bright); }
-    .lb-figure--portrait .lb-caption { padding-left: var(--section-pad); }
-
-    /* Two photographs of the same table, one frame: the cufflinks change in place */
-    .lb-figure--cufflinks .lb-frame + .lb-frame { display: none; }
-    .lb-switch { display: none; }
-    .lb-figure--cufflinks.has-switch .lb-stack { position: relative; }
-    .lb-figure--cufflinks.has-switch .lb-frame {
-      display: block;
-      transition: opacity 0.9s var(--ease), visibility 0.9s;
-    }
-    .lb-figure--cufflinks.has-switch .lb-frame + .lb-frame { position: absolute; inset: 0; }
-    .lb-figure--cufflinks.has-switch .lb-frame:not(.is-on) { opacity: 0; visibility: hidden; }
-    .has-switch .lb-switch { display: flex; gap: 20px; }
-    .lb-switch button {
-      min-height: 44px;
-      font-size: 0.95rem;
-      color: rgba(250, 247, 242, 0.72);
-      background: linear-gradient(var(--gold-bright), var(--gold-bright)) 0 calc(100% - 8px) / 0 1px no-repeat;
-      transition: color 0.4s, background-size 0.6s var(--ease);
-    }
-    .lb-switch button[aria-pressed="true"] { color: var(--cream); background-size: 100% 1px; }
-
-    .lb-headline--second { margin-bottom: clamp(28px, 3.4vw, 56px); padding-right: var(--section-pad); }
 
     /* The one reveal: each photograph is uncovered once, as it scrolls in.
        Only armed by script, so nothing is hidden without it. */
-    .lookbook.is-armed .lb-reveal {
+    html.lb-armed .lb-reveal {
       clip-path: inset(0 0 100% 0);
       transition: clip-path 1.5s cubic-bezier(0.7, 0, 0.15, 1);
     }
-    .lookbook.is-armed .lb-reveal.in { clip-path: inset(0 0 0 0); }
+    html.lb-armed .lb-reveal.in { clip-path: inset(0 0 0 0); }
 
-    /* A slow drift inside the two pendant frames, where there is room around the jewellery */
+    /* A slow drift inside the heart frame, where there is room around the jewellery */
     @media (prefers-reduced-motion: no-preference) {
       @supports (animation-timeline: view()) {
         .lb-drift {
@@ -365,26 +345,22 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .lookbook *, .lookbook *::before { transition: none !important; animation: none !important; }
+      .lookbook *, .lb-personal * { transition: none !important; animation: none !important; }
     }
 
     @media (max-width: 768px) {
-      .lb-spread--noticed, .lb-spread--personal { display: flex; flex-direction: column; }
+      .lb-spread--noticed { display: flex; flex-direction: column; }
       .lb-side { padding: 28px var(--section-pad) 0; gap: 44px; }
-      .lb-figure--portrait .lb-caption { display: none; }
       .lb-headline { font-size: clamp(2.4rem, 11vw, 3.4rem); }
       .lb-copy { max-width: 30ch; }
       /* Runs to the right edge, so the text column and the photo do not share one box */
       .lb-figure--cufflinks { margin-right: calc(var(--section-pad) * -1); }
       .lb-figure--cufflinks .lb-frame { aspect-ratio: 5 / 4; }
       .lb-figure--cufflinks .lb-caption { padding-right: var(--section-pad); }
-      .lb-spread--personal { margin-top: 64px; align-items: stretch; }
-      .lb-personal { order: -1; }
-      .lb-headline--second { padding-left: var(--section-pad); }
-      .lb-figure--heart .lb-frame { aspect-ratio: 1; }
-      .lb-figure--heart img { object-position: 62% 50%; }
-      .lb-figure--heart .lb-caption { padding: 0 var(--section-pad); }
-      .lb-figure--pendant { width: 72%; margin: 36px 0 0 auto; padding-left: 0; }
+      .lb-personal { display: flex; flex-direction: column-reverse; align-items: stretch; }
+      .lb-personal__text { padding: 32px var(--section-pad) 56px; }
+      .lb-personal .lb-frame { aspect-ratio: 1; }
+      .lb-personal .lb-frame img { object-position: 62% 50%; }
     }
 
     /* ── BRAND STORY ── */
@@ -703,51 +679,17 @@
           <p class="lb-copy">Jewellery is more than an accessory. It’s an expression of who you are.</p>
           <a class="lb-explore" href="/shop.html">Explore the collection</a>
         </div>
-        <figure class="lb-figure lb-figure--cufflinks" id="lb-cufflinks">
-          <div class="lb-stack lb-reveal">
-            <a class="lb-frame is-on" href="/product.html?slug=sunburst-initial-cufflinks" data-name="Sunburst Initial Cufflinks" style="--lb-preview:url(data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoYABAAPt1apkyopSOiMAgBEBuJagCdMoMjbE50LgOqZ3isF8PngAD+vhlZW9ljQ6Z/2fLbBV4quHteSiyYDCuYrZmXObSjMl25fzW9+i4sZwDut1qtbFds/EjJP3i0vn0OnlU+JayieBEVOjtVzhylhK6Ms5lm2UtBJI00squCIAAA)">
-              <img src="images/lookbook-gold-initial-cufflinks.jpg" srcset="images/lookbook/gold-initial-cufflinks-480.webp 480w, images/lookbook/gold-initial-cufflinks-768.webp 768w, images/lookbook/gold-initial-cufflinks-1200.webp 1200w"
-                 sizes="(max-width: 768px) 93vw, 43vw" width="1536" height="1024" loading="lazy" decoding="async"
-                 alt="A pair of round gold initial cufflinks, L and A, with the letters set with sparkling stones">
-            </a>
-            <a class="lb-frame" href="/product.html?slug=pave-initial-cufflinks" data-name="Pavé Initial Cufflinks" style="--lb-preview:url(data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQBACdASoYABAAPt1apkyopSOiMAgBEBuJZgCdMoR4Or+AnGBrWvUGNqQK9OoQAAD+7B9GXL1jxh8oGzYzw29OtezIuXAuykkwjeIPr1Cms8Mrub6qBfSonyrpMFsH0ji/VT5FxAFAdwE+Qs7nKr38UmzH0KT2oMGtCFZ28i+euaoAAAA=)">
-              <img src="images/lookbook-white-gold-initial-cufflinks.jpg" srcset="images/lookbook/white-gold-initial-cufflinks-480.webp 480w, images/lookbook/white-gold-initial-cufflinks-768.webp 768w, images/lookbook/white-gold-initial-cufflinks-1200.webp 1200w"
-                 sizes="(max-width: 768px) 93vw, 43vw" width="1536" height="1024" loading="lazy" decoding="async"
-                 alt="A pair of round white gold tone initial cufflinks, S and T, surrounded by rings of sparkling stones">
-            </a>
-          </div>
-          <figcaption class="lb-caption">
-            <a href="/product.html?slug=sunburst-initial-cufflinks" id="lb-cufflinks-name">Sunburst Initial Cufflinks</a>
-            <span class="lb-switch" role="group" aria-label="Cufflinks shown">
-              <button type="button" aria-pressed="true">Sunburst</button>
-              <button type="button" aria-pressed="false">Pavé</button>
-            </span>
-          </figcaption>
+        <figure class="lb-figure lb-figure--cufflinks">
+          <a class="lb-frame lb-reveal" href="/product.html?slug=sunburst-initial-cufflinks" style="--lb-preview:url(data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAwBACdASoYABAAPt1cpkyopSOiMAgBEBuJagCdMoADg3wi8mWpbtS9jwAA/r4Zbe/13K+NAh7kYCbN2VpSNBuQhqt9DbWr7pDqTAmLJSs0+tdjbL3+YP35Gqvs7oYJm3ItbUCwtx6mmYIIq/81GW6PAQs+KU7AznVXL2DjHM696WODzQCn031AAAA=)">
+            <img src="images/lookbook-gold-initial-cufflinks.jpg?v=2" srcset="images/lookbook/gold-initial-cufflinks-480.webp?v=2 480w, images/lookbook/gold-initial-cufflinks-768.webp?v=2 768w, images/lookbook/gold-initial-cufflinks-1200.webp?v=2 1200w"
+             sizes="(max-width: 768px) 93vw, 43vw" width="1536" height="1024" loading="lazy" decoding="async"
+             alt="A pair of round gold initial cufflinks, L and A, with the letters set with sparkling stones">
+          </a>
+          <figcaption class="lb-caption"><a href="/product.html?slug=sunburst-initial-cufflinks">Sunburst Initial Cufflinks</a></figcaption>
         </figure>
       </div>
     </div>
 
-    <div class="lb-spread lb-spread--personal">
-      <figure class="lb-figure lb-figure--pendant">
-        <div class="lb-frame lb-reveal" style="--lb-preview:url(data:image/webp;base64,UklGRkwBAABXRUJQVlA4IEABAADwBwCdASoYACQAPt1kqU+opaOiKqgBEBuJYgCdM093CSr5/8R43QBKolo2Z4IEZFN7lx1lX/a7YyvYp22U3Oc+7fW6BgC6+oAA/qSQIiI9gwntrL1wZedMRgR1/wa5S9Y8KEWJPBgann9GXxed/T8cEzf9tFz0kTYYWy2u3e3BRaGIauD8zHPohoETzlTb7iBiAYzn9GlU9J3WcEjIZ9tEYJTmUViH5MlqJ8pAI0M25TvHz7df3rIVui10adYbPsMWL8eQ/u8kYouMcosKJ/GAAZMbpvQoxOmOJS2w7rPXCQJBgobTHjADkEbQWHNdDfuVvJQ5ws/x6hy8qeC03gI6lCgdGDo7HOwpr22bGlBvvmxyjunT+9H4GcBPxp/OTJ4fodtf3+r+wDE7CSTXHUcemGylsFGpcWe+gkJtaC7gAA==)">
-          <img class="lb-drift" src="images/lookbook-initial-pendant.jpg" srcset="images/lookbook/initial-pendant-480.webp 480w, images/lookbook/initial-pendant-768.webp 768w, images/lookbook/initial-pendant-1024.webp 1024w"
-                 sizes="(max-width: 768px) 72vw, 34vw" width="1024" height="1536" loading="lazy" decoding="async"
-                 alt="Initial D pendant on a fine chain, set with sparkling stones, hanging in front of a glass bottle">
-        </div>
-        <figcaption class="lb-caption">The initial pendant</figcaption>
-      </figure>
-      <div class="lb-personal">
-        <h3 class="lb-headline lb-headline--second">Luxury is personal.</h3>
-        <figure class="lb-figure lb-figure--heart">
-          <a class="lb-frame lb-reveal" href="/product.html?slug=richie-initial-heart-necklace" style="--lb-preview:url(data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoYABAAPt1cpkyopSOiMAgBEBuJQBOmUABWd0cYpptTvqI3OYAA/sGExENkEarlU61PZ4och23txyoN+u9j0F8TcuIcKnnedXPYxN4UyuVamfPPFyHmMuGhu8PRlpvHKDvtSKRFCu+6lvKyhbIVgWNKs7s2hH9XgkpMvAAA)">
-            <img class="lb-drift" src="images/lookbook-heart-initial-pendant.jpg" srcset="images/lookbook/heart-initial-pendant-480.webp 480w, images/lookbook/heart-initial-pendant-960.webp 960w, images/lookbook/heart-initial-pendant-1536.webp 1536w"
-                 sizes="(max-width: 768px) 150vw, 54vw" width="1536" height="1024" loading="lazy" decoding="async"
-                 alt="Gold heart pendant with the initial F, set with sparkling stones, on a fine gold chain">
-          </a>
-          <figcaption class="lb-caption"><a href="/product.html?slug=richie-initial-heart-necklace">Richie Initial Heart Necklace</a></figcaption>
-        </figure>
-      </div>
-    </div>
   </section>
 
   <!-- BRAND STORY -->
@@ -782,6 +724,20 @@
       </div>
       <a href="/our-story.html" class="btn btn-dark">Read Our Story</a>
     </div>
+  </section>
+
+  <!-- PERSONAL: the heart necklace -->
+  <section class="lb-personal" aria-labelledby="personal-title">
+    <div class="lb-personal__text">
+      <h2 class="lb-headline" id="personal-title">Luxury is personal.</h2>
+      <p class="lb-copy">A heart, an initial, and the person it stands for.</p>
+      <a class="lb-explore" href="/product.html?slug=richie-initial-heart-necklace">See the heart necklace</a>
+    </div>
+    <a class="lb-frame lb-reveal" href="/product.html?slug=richie-initial-heart-necklace" style="--lb-preview:url(data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBACdASoYABAAPt1cpkyopSOiMAgBEBuJQBOmUABWd0cYpptTvqI3OYAA/sGExENkEarlU61PZ4och23txyoN+u9j0F8TcuIcKnnedXPYxN4UyuVamfPPFyHmMuGhu8PRlpvHKDvtSKRFCu+6lvKyhbIVgWNKs7s2hH9XgkpMvAAA)">
+      <img class="lb-drift" src="images/lookbook-heart-initial-pendant.jpg" srcset="images/lookbook/heart-initial-pendant-480.webp 480w, images/lookbook/heart-initial-pendant-960.webp 960w, images/lookbook/heart-initial-pendant-1536.webp 1536w"
+             sizes="(max-width: 768px) 150vw, 58vw" width="1536" height="1024" loading="lazy" decoding="async"
+             alt="Gold heart pendant with the initial F, set with sparkling stones, on a fine gold chain">
+    </a>
   </section>
 
   <!-- CUSTOMER REVIEWS: hidden until at least 3 real, published reviews exist -->
@@ -837,34 +793,17 @@
     })();
   </script>
   <script>
-    /* Lookbook: cufflink switch, then a one-time reveal (skipped for reduced motion) */
+    /* Campaign photos: each one is uncovered once, as it scrolls in (skipped for reduced motion) */
     (function () {
-      var section = document.getElementById('lookbook');
-      if (!section) return;
-
-      var figure = document.getElementById('lb-cufflinks');
-      var frames = figure.querySelectorAll('.lb-frame');
-      var buttons = figure.querySelectorAll('.lb-switch button');
-      var name = document.getElementById('lb-cufflinks-name');
-      figure.classList.add('has-switch');
-      buttons.forEach(function (button, i) {
-        button.addEventListener('click', function () {
-          frames.forEach(function (f, j) { f.classList.toggle('is-on', i === j); });
-          buttons.forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === j)); });
-          name.textContent = frames[i].dataset.name;
-          name.href = frames[i].getAttribute('href');
-        });
-      });
-
       if (!('IntersectionObserver' in window) ||
           window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      section.classList.add('is-armed');
+      document.documentElement.classList.add('lb-armed');
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
         });
       }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
-      section.querySelectorAll('.lb-reveal').forEach(function (n) { io.observe(n); });
+      document.querySelectorAll('.lb-reveal').forEach(function (n) { io.observe(n); });
     })();
   </script>
   <script>
