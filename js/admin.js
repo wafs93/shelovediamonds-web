@@ -326,7 +326,7 @@
     return paged('orders', list, 'order', 'orders', (rows) => `<table class="cards"><thead><tr><th>Order</th><th>Customer</th><th>Pieces</th><th>Payment</th><th>Status</th><th class="num">Amount</th></tr></thead><tbody>${rows.map((o) => `<tr data-open="order" data-id="${esc(o.id)}">
       <td class="o-id"><button class="link">${esc(o.number)}</button><small>${date(o.createdAt)}</small></td><td class="o-who">${esc(o.name || 'No name')}<small>${esc(o.email)}</small></td>
       <td class="o-what"><div class="with-pic">${o.items[0] ? itemPic(o.items[0]) : pic('')}<div>${o.items.map((i) => `${i.quantity} x ${esc(i.name)}${i.options ? `<small>${esc(i.options)}</small>` : ''}`).join('')}</div></div></td>
-      <td class="o-paid">${tag(o.payment)}</td><td class="o-state">${tag(o.status)}</td><td class="num o-sum"><b>${money(o.total, o.currency)}</b></td></tr>`).join('')}</tbody></table>`);
+      <td class="o-paid">${tag(o.payment)}</td><td class="o-state">${tag(o.status)}${o.trackingNumber ? `<small>${esc(o.trackingNumber)}</small>` : ''}</td><td class="num o-sum"><b>${money(o.total, o.currency)}</b></td></tr>`).join('')}</tbody></table>`);
   }
 
   /* ── customers ── */
@@ -402,7 +402,15 @@
     <form data-action="${action}" data-id="${esc(id)}"><label class="field">Add a note<textarea name="text" maxlength="2000" required></textarea></label><button class="btn" ${off()}>Save note</button></form></section>`;
   const historyBlock = (list) => (list.length ? `<section class="card"><h3>History</h3><ol class="trail">${[...list].reverse().map((h) => `<li>${esc(h.what)}<br><small class="muted">${dateTime(h.at)}</small></li>`).join('')}</ol></section>` : '');
   const panel = (title, sub, badge, body) => `<div class="panel__head"><div><h2 id="panel-title">${esc(title)}</h2><p>${sub}</p></div>${badge}<button class="icon-btn" data-close aria-label="Close">${ic('x')}</button></div>
-    <div class="panel__in">${state.data.canSave ? '' : `<p class="notice">${ic('triangle-alert')}Saving is switched off for now.<a href="#settings" data-close>How to fix</a></p>`}${body}</div>`;
+    <div class="panel__in">${state.data.canSave ? '' : `<p class="notice">${ic('triangle-alert')}<span>Saving is switched off for now. You can still email customers about their orders.</span><a href="#settings" data-close>How to fix</a></p>`}${body}</div>`;
+  /* Saving tracking marks the order as Shipped, unless it is already past that */
+  const sending = (o) => !['Delivered', 'Cancelled', 'Refunded'].includes(o.status);
+  const trackingBlock = (o) => `<section class="card"><h3>Tracking</h3>${o.trackingNumber && /^https:\/\//.test(o.trackingLink) ? `<p><a href="${esc(o.trackingLink)}" target="_blank" rel="noopener">Open the tracking page</a></p><br>` : ''}
+    <form data-action="order.update" data-id="${esc(o.id)}" data-tracking><label class="field">Tracking number<input type="text" name="trackingNumber" maxlength="80" autocomplete="off" required value="${esc(o.trackingNumber)}"></label>
+      <label class="field">Delivery company<input type="text" name="carrier" maxlength="60" list="carriers" autocomplete="off" value="${esc(o.carrier)}"></label><datalist id="carriers">${['Royal Mail', 'DPD', 'DHL', 'Evri', 'FedEx', 'UPS'].map((c) => `<option value="${c}">`).join('')}</datalist>
+      <label class="field">Tracking link (optional)<input type="text" inputmode="url" name="trackingLink" maxlength="500" autocomplete="off" placeholder="Paste the link from the delivery company" value="${esc(o.trackingLink)}"></label>
+      ${sending(o) ? '<label class="check"><input type="checkbox" name="notify" checked>Email the tracking details to the customer</label>' : ''}
+      <button class="btn btn--dark">${!state.data.canSave ? 'Send email' : sending(o) && o.status !== 'Shipped' ? 'Save and mark as Shipped' : 'Save tracking'}</button></form></section>`;
   const mail = (email) => `<a href="mailto:${encodeURIComponent(email).replace('%40', '@')}">${esc(email)}</a>`;
   const phone = (n) => `<a href="tel:${esc(n.replace(/[^\d+]/g, ''))}">${esc(n)}</a>`;
 
@@ -417,9 +425,9 @@
         <section class="card"><h3>Deliver to</h3><p>${o.address.map(esc).join('<br>') || 'No address given'}</p></section></div>
         ${o.toNigeria ? '<p class="callout">Nigeria order: the rider fee is paid separately. Confirm it before sending.</p>' : ''}
         <section class="card"><h3>Payment</h3><dl class="facts"><dt>Status</dt><dd>${tag(o.payment)}</dd>${o.discount ? `<dt>Discount</dt><dd class="num">${money(o.discount, o.currency)}</dd>` : ''}<dt>Total</dt><dd class="num"><b>${money(o.total, o.currency)}</b></dd>${o.refunded ? `<dt>Refunded</dt><dd class="num">${money(o.refunded, o.currency)}</dd>` : ''}</dl>${o.paymentId ? `<br><a href="https://dashboard.stripe.com/payments/${encodeURIComponent(o.paymentId)}" target="_blank" rel="noopener">Open in Stripe</a>` : ''}</section>
-        <section class="card"><h3>Update order</h3><form data-action="order.update" data-id="${esc(o.id)}"><label class="field">Status<select name="status">${options(state.data.statuses.order.map((s) => [s, s]), o.status)}</select></label>
-          <div class="duo"><label class="field">Delivery company<input type="text" name="carrier" maxlength="60" value="${esc(o.carrier)}"></label><label class="field">Tracking number<input type="text" name="trackingNumber" maxlength="80" value="${esc(o.trackingNumber)}"></label></div>
-          <label class="check"><input type="checkbox" name="notify">Email the customer about this status</label><button class="btn btn--dark" ${off()}>Save changes</button><p class="muted">This does not refund or cancel the payment. Do that in Stripe.</p></form></section>
+        ${trackingBlock(o)}
+        <section class="card"><h3>Order status</h3><form data-action="order.update" data-id="${esc(o.id)}"><label class="field">Status<select name="status">${options(state.data.statuses.order.map((s) => [s, s]), o.status)}</select></label>
+          <label class="check"><input type="checkbox" name="notify">Email the customer about this status</label><button class="btn btn--dark">${state.data.canSave ? 'Save status' : 'Send email'}</button><p class="muted">This does not refund or cancel the payment. Do that in Stripe.</p></form></section>
         ${notesBlock('order.note', o.id, o.notes)}${historyBlock(o.history)}`);
     },
     customer(email) {
@@ -459,14 +467,18 @@
     const { action, id } = form.dataset;
     const values = Object.fromEntries(new FormData(form));
     if (action === 'order.update') {
-      values.notify = form.elements.notify.checked;
+      const o = state.data.orders.find((x) => x.id === id);
+      if ('tracking' in form.dataset) values.status = sending(o) ? 'Shipped' : o.status;
+      else Object.assign(values, { carrier: o.carrier, trackingNumber: o.trackingNumber, trackingLink: o.trackingLink });
+      values.notify = Boolean(form.elements.notify && form.elements.notify.checked);
+      if (!values.notify && !state.data.canSave) { toast('Saving is switched off. Tick the email box to email the customer.', true); return; }
       if (values.notify && !state.data.statuses.notify.includes(values.status)) { toast('There is no customer email for that status.', true); return; }
-      if (values.notify && !(await ask(`Email this customer that their order is now “${values.status}”?`, 'Save and send email'))) return;
+      if (values.notify && !(await ask(`Email ${o.email || 'this customer'} that their order is now “${values.status}”?`, state.data.canSave ? 'Save and send email' : 'Send email'))) return;
     }
     const btn = form.querySelector('button');
     const label = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Saving…';
+    btn.textContent = values.notify ? 'Sending…' : 'Saving…';
     try {
       const done = await api(action, { ...values, ...(action === 'customer.note' ? { email: id } : { id }) });
       const current = open;
@@ -488,8 +500,8 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   const EXPORTS = {
-    orders: () => download('orders', [['Order', 'Date', 'Customer', 'Email', 'Phone', 'Pieces', 'Total', 'Refunded', 'Currency', 'Payment', 'Status', 'Delivery company', 'Tracking', 'Address'],
-      ...filteredOrders().map((o) => [o.number, dateTime(o.createdAt), o.name, o.email, o.phone, o.items.map((i) => `${i.quantity} x ${i.name}${i.options ? ` (${i.options})` : ''}`).join('; '), (o.total / 100).toFixed(2), (o.refunded / 100).toFixed(2), o.currency.toUpperCase(), o.payment, o.status, o.carrier, o.trackingNumber, o.address.join(', ')])]),
+    orders: () => download('orders', [['Order', 'Date', 'Customer', 'Email', 'Phone', 'Pieces', 'Total', 'Refunded', 'Currency', 'Payment', 'Status', 'Delivery company', 'Tracking', 'Tracking link', 'Address'],
+      ...filteredOrders().map((o) => [o.number, dateTime(o.createdAt), o.name, o.email, o.phone, o.items.map((i) => `${i.quantity} x ${i.name}${i.options ? ` (${i.options})` : ''}`).join('; '), (o.total / 100).toFixed(2), (o.refunded / 100).toFixed(2), o.currency.toUpperCase(), o.payment, o.status, o.carrier, o.trackingNumber, o.trackingLink, o.address.join(', ')])]),
     customers: () => download('customers', [['Name', 'Email', 'Phone', 'Orders', 'Spent GBP', 'Last purchase', 'Marketing permission'], ...filteredCustomers().map((c) => [c.name, c.email, c.phone, c.orders.length, (c.spent / 100).toFixed(2), c.orders.length ? date(c.orders[0].createdAt) : '', 'Not asked'])]),
   };
 

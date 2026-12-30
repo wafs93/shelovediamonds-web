@@ -138,6 +138,7 @@ async function load() {
         status: r.status || automatic,
         carrier: r.carrier || '',
         trackingNumber: r.trackingNumber || '',
+        trackingLink: r.trackingLink || '',
         notes: cleanNotes(r.notes),
         history: cleanHistory(r.history),
       };
@@ -156,31 +157,52 @@ function noteText(input) {
   return text;
 }
 
+/* A pasted tracking page. Only https is kept, because it becomes a link in an email. */
+function trackingUrl(value) {
+  const text = oneLine(value, 500);
+  if (!text) return '';
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+    if (url.protocol === 'https:' && url.hostname.includes('.') && !url.username) return url.href;
+  } catch { /* refused below */ }
+  throw new BadRequest('That tracking link does not look right. It should start with https://');
+}
+
 async function updateOrder(input) {
   const order = await getOrder(input.id);
   if (!ORDER_STATUSES.includes(input.status)) throw new BadRequest('Please choose a status.');
   const carrier = oneLine(input.carrier, 60);
   const trackingNumber = oneLine(input.trackingNumber, 80);
+  const trackingLink = trackingUrl(input.trackingLink);
   const notify = input.notify === true;
   if (notify && !NOTIFY_STATUSES.includes(input.status)) throw new BadRequest('There is no customer email for that status.');
   if (notify && !isEmail(order.email)) throw new BadRequest('This order has no customer email address.');
 
-  await store.save({ _id: store.orderId(order.id), _type: store.TYPES.order, sessionId: order.id }, {
-    set: { status: input.status, carrier, trackingNumber },
-    history: [{ what: `Status: ${input.status}${trackingNumber ? `. Tracking: ${trackingNumber}` : ''}` }],
-  });
+  let saved = true;
+  try {
+    await store.save({ _id: store.orderId(order.id), _type: store.TYPES.order, sessionId: order.id }, {
+      set: { status: input.status, carrier, trackingNumber, trackingLink },
+      history: [{ what: `Status: ${input.status}${trackingNumber ? `. Tracking: ${trackingNumber}` : ''}` }],
+    });
+  } catch (err) {
+    // A key that may not save must not stop an email the owner asked for
+    if (!notify || !isKeyRefused(err)) throw err;
+    logError('order.update not saved', err);
+    saved = false;
+  }
   if (!notify) return { notified: false };
 
   try {
     await getMailer().sendMail({
       from: { name: 'SheLoveDiamonds', address: process.env.ZOHO_SMTP_USER },
       to: order.email,
-      ...buildStatusEmail({ status: input.status, name: order.name, orderNumber: order.number, items: order.items, carrier, trackingNumber }),
+      ...buildStatusEmail({ status: input.status, name: order.name, orderNumber: order.number, items: order.items, carrier, trackingNumber, trackingLink }),
     });
   } catch (err) {
     logError('customer email', err);
-    return { notified: false, warning: 'Saved, but the email to the customer could not be sent.' };
+    return { notified: false, warning: saved ? 'Saved, but the email to the customer could not be sent.' : 'The email could not be sent and nothing was saved.' };
   }
+  if (!saved) return { notified: true, warning: 'The customer has been emailed, but the change could not be saved here.' };
   await store.save({ _id: store.orderId(order.id), _type: store.TYPES.order, sessionId: order.id }, { history: [{ what: `Customer emailed: ${input.status}` }] })
     .catch((err) => logError('recording customer email', err));
   return { notified: true };
@@ -228,6 +250,8 @@ const ACTIONS = {
   'enquiry.note': addEnquiryNote,
 };
 
+const isKeyRefused = (err) => err instanceof store.StoreError && (err.status === 401 || err.status === 403);
+
 function logError(step, err) {
   console.error(`admin: ${step}:`, (err && (err.code || err.type || err.name)) || 'Error', (err && err.status) || '');
 }
@@ -256,7 +280,7 @@ module.exports = async function handler(req, res) {
       return;
     }
     logError(input.action, err);
-    if (err instanceof store.StoreError && (err.status === 401 || err.status === 403)) {
+    if (isKeyRefused(err)) {
       res.status(503).json({ error: 'Not saved. The website key for Sanity is not allowed to save yet.' });
       return;
     }

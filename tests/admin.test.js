@@ -77,8 +77,15 @@ test('admin: with a key that cannot save, orders still load and saving says why'
   assert.equal(res.body.canSave, false);
   assert.equal(res.body.orders[0].status, 'New Order');
   const save = await call({ action: 'order.update', id: ID, status: 'Shipped', notify: true }, { sanity: 403 });
-  assert.equal(save.res.code, 503);
-  assert.equal(save.sent.length, 0, 'the customer is not emailed about a change that was not saved');
+  assert.equal(save.res.code, 200);
+  assert.equal(save.sent.length, 1, 'an email the owner asked for still goes out');
+  assert.match(save.res.body.warning, /emailed, but the change could not be saved/);
+  const quiet = await call({ action: 'order.update', id: ID, status: 'Shipped' }, { sanity: 403 });
+  assert.equal(quiet.res.code, 503);
+  assert.equal(quiet.sent.length, 0);
+  const outage = await call({ action: 'order.update', id: ID, status: 'Shipped', notify: true }, { sanity: 500 });
+  assert.equal(outage.res.code, 502);
+  assert.equal(outage.sent.length, 0, 'a passing fault is retried, not half done');
 });
 
 test('admin: refunds and unpaid orders set the starting status', async () => {
@@ -101,6 +108,19 @@ test('admin: the customer is emailed only when asked', async () => {
   assert.equal(failed.res.body.notified, false);
   assert.match(failed.res.body.warning, /could not be sent/);
   assert.equal(failed.logs.join(' ').includes('ada@'), false);
+});
+
+test('admin: a tracking link is saved, emailed, and must be https', async () => {
+  const send = (trackingLink) => call({ action: 'order.update', id: ID, status: 'Shipped', trackingNumber: 'RM1', trackingLink, notify: true });
+  const ok = await send('www.example.com/track?a=1&b=2');
+  assert.equal(ok.mutations[1].patch.set.trackingLink, 'https://www.example.com/track?a=1&b=2');
+  assert.match(ok.sent[0].text, /Track your parcel: https:\/\/www\.example\.com/);
+  assert.match(ok.sent[0].html, /href="https:\/\/www\.example\.com\/track\?a=1&amp;b=2"/);
+  for (const bad of ['javascript:alert(1)', 'http://example.com', 'https://a@example.com', 'not a link']) {
+    const r = await send(bad);
+    assert.equal(r.res.code, 400, bad);
+    assert.equal(r.sent.length + r.mutations.length, 0);
+  }
 });
 
 test('admin: bad input is refused', async () => {
